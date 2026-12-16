@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import ResetPasswordButton from './ResetPasswordButton';
 import type { AnalysisResult, DescribedFood, ManualItemInput } from '@/lib/analise/types';
 
 type SavedAnalysis = {
@@ -57,6 +58,8 @@ export default async function PacienteHistoricoPage({ params }: { params: Promis
         {analyses.length === 100 ? '+, mostrando as 100 mais recentes' : ''}). A foto não fica salva — só o que
         a paciente informou e o resultado da IA.
       </p>
+
+      {patient.role === 'patient' && <ResetPasswordButton patientId={patient.id} />}
 
       {error && (
         <div className="mb-6 rounded-xl border border-wine/20 bg-wine/5 px-5 py-4 text-sm text-wine-deep">

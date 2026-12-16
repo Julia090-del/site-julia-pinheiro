@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { getWhatsappLink } from '@/config/site';
 import PasswordInput from '@/components/biblioteca/PasswordInput';
 
 export default function LoginPage() {
@@ -65,6 +66,15 @@ export default function LoginPage() {
           >
             {loading ? 'Entrando...' : 'Entrar'}
           </button>
+
+          <a
+            href={getWhatsappLink('senha')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="focus-ring text-center text-sm font-semibold text-green-deep hover:underline"
+          >
+            Esqueci minha senha
+          </a>
         </form>
       </div>
     </main>

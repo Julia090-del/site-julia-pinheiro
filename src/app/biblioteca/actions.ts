@@ -67,17 +67,46 @@ async function requireAdmin() {
   if (profile?.role !== 'admin') throw new Error('Acesso restrito à administradora.');
 }
 
+// Monta a senha provisória. Retorna null se a data for inválida.
+// A data informada não é guardada no banco.
+function buildTempPassword(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const [, year, month, day] = match;
+  const date = new Date(`${value}T00:00:00Z`);
+  const valid = !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+  if (!valid || Number(year) < 1900 || date.getTime() > Date.now()) return null;
+  return `${day}${month}${year}`;
+}
+
+export async function resetPatientPasswordAction(patientId: string, birthDate: string) {
+  await requireAdmin();
+
+  const admin = createAdminClient();
+  const { data: profile } = await admin.from('profiles').select('role').eq('id', patientId).single();
+  // Nunca troca a senha de uma conta admin por aqui.
+  if (profile?.role !== 'patient') return { error: 'Só é possível gerar senha para pacientes.' };
+
+  const tempPassword = buildTempPassword(birthDate);
+  if (!tempPassword) return { error: 'Informe uma data de nascimento válida.' };
+
+  const { error } = await admin.auth.admin.updateUserById(patientId, { password: tempPassword });
+  if (error) return { error: 'Não foi possível gerar a senha agora. Tente de novo.' };
+
+  return { tempPassword };
+}
+
 export async function createPatient(formData: FormData) {
   await requireAdmin();
 
   const fullName = String(formData.get('full_name') || '').trim();
   const email = String(formData.get('email') || '').trim();
 
-  if (!fullName || !email) {
-    return { error: 'Preencha nome e e-mail.' };
-  }
+  const tempPassword = buildTempPassword(String(formData.get('birth_date') || ''));
 
-  const tempPassword = Math.random().toString(36).slice(-6) + Math.random().toString(36).slice(-6);
+  if (!fullName || !email || !tempPassword) {
+    return { error: 'Preencha nome, e-mail e uma data de nascimento válida.' };
+  }
 
   const admin = createAdminClient();
   const { error } = await admin.auth.admin.createUser({

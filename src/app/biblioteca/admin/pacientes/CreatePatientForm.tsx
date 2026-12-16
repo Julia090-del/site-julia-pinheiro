@@ -44,6 +44,18 @@ export default function CreatePatientForm() {
             placeholder="paciente@exemplo.com"
           />
         </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="birth_date" className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
+            Nascimento
+          </label>
+          <input
+            id="birth_date"
+            name="birth_date"
+            type="date"
+            required
+            className="focus-ring rounded-lg border border-black/15 px-3 py-2.5 text-sm"
+          />
+        </div>
         <button
           type="submit"
           disabled={isPending}

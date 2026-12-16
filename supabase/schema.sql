@@ -124,8 +124,9 @@ create table public.meal_analysis_usage (
 );
 alter table public.meal_analysis_usage enable row level security;
 
-create policy "meal_analysis_usage_owner" on public.meal_analysis_usage
-  for all using (auth.uid() = patient_id) with check (auth.uid() = patient_id);
+-- paciente só lê; quem grava e devolve o uso é o servidor (ver 2026-12-16-proteger-limite-de-uso.sql)
+create policy "meal_analysis_usage_select_own" on public.meal_analysis_usage
+  for select using (auth.uid() = patient_id);
 
 -- (2026-12-03) histórico das análises de refeição — ver supabase/2026-12-03-meal-analyses.sql
 create table public.meal_analyses (

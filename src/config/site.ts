@@ -35,9 +35,12 @@ type WhatsappTopic =
   | "semestral"
   | "metodo"
   | "agendar"
-  | "preconsulta";
+  | "preconsulta"
+  | "senha";
 
 const whatsappMessages: Record<WhatsappTopic, string> = {
+  senha:
+    "Olá, Júlia! Esqueci minha senha da Área +eStratégia. Pode gerar uma nova para mim?",
   geral:
     "Olá, Júlia! Conheci seu trabalho pelo site e gostaria de saber mais sobre o acompanhamento nutricional.",
   mensal:

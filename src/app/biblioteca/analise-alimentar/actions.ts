@@ -77,13 +77,15 @@ async function requireUser() {
   return { supabase, userId: user.id, isAdmin: profile?.role === 'admin' };
 }
 
+// O uso é reservado antes de chamar a IA (assim duas chamadas ao mesmo tempo não furam o
+// limite) e devolvido por refundUsage se a análise falhar. Só o servidor grava e apaga.
 async function checkAndRecordUsage(
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
   isAdmin: boolean,
   kind: UsageKind
-): Promise<{ allowed: true } | { allowed: false; error: string }> {
-  if (isAdmin) return { allowed: true };
+): Promise<{ allowed: true; usageId: string | null } | { allowed: false; error: string }> {
+  if (isAdmin) return { allowed: true, usageId: null };
 
   const limit = WEEKLY_LIMITS[kind];
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
@@ -100,12 +102,20 @@ async function checkAndRecordUsage(
     return { allowed: false, error: LIMIT_MESSAGES[kind] };
   }
 
-  const { error: insertError } = await supabase
+  const { data: row, error: insertError } = await createAdminClient()
     .from('meal_analysis_usage')
-    .insert({ patient_id: userId, kind });
+    .insert({ patient_id: userId, kind })
+    .select('id')
+    .single();
   if (insertError) throw insertError;
 
-  return { allowed: true };
+  return { allowed: true, usageId: row.id as string };
+}
+
+async function refundUsage(usageId: string | null) {
+  if (!usageId) return;
+  const { error } = await createAdminClient().from('meal_analysis_usage').delete().eq('id', usageId);
+  if (error) console.error('meal_analysis_usage refund error', error);
 }
 
 export type UsageStatus = {
@@ -148,6 +158,7 @@ export async function getUsageStatusAction(): Promise<UsageStatus> {
 export async function analyzeMealAction(formData: FormData): Promise<
   { ok: true; data: AnalysisResult } | { ok: false; error: string }
 > {
+  let usageId: string | null = null;
   try {
     const { supabase, userId, isAdmin } = await requireUser();
 
@@ -199,6 +210,7 @@ export async function analyzeMealAction(formData: FormData): Promise<
     if (!usage.allowed) {
       return { ok: false, error: usage.error };
     }
+    usageId = usage.usageId;
 
     const data = await analyzeMeal({ imageBase64, imageMediaType, manualItems, describedFoods, drink });
 
@@ -218,6 +230,7 @@ export async function analyzeMealAction(formData: FormData): Promise<
 
     return { ok: true, data };
   } catch (e) {
+    await refundUsage(usageId);
     console.error('analyzeMealAction error', e);
     await sendErrorAlert('analyzeMealAction', e);
     return { ok: false, error: 'Não foi possível analisar a refeição agora. Tente novamente em instantes.' };
@@ -229,6 +242,7 @@ export async function recalculateItemAction(input: {
   state?: string;
   grams: number;
 }): Promise<{ ok: true; item: AnalyzedItem } | { ok: false; error: string }> {
+  let usageId: string | null = null;
   try {
     const { supabase, userId, isAdmin } = await requireUser();
     if (!input.name.trim() || !input.grams || input.grams <= 0) {
@@ -239,10 +253,12 @@ export async function recalculateItemAction(input: {
     if (!usage.allowed) {
       return { ok: false, error: usage.error };
     }
+    usageId = usage.usageId;
 
     const item = await recalculateSingleItem(input);
     return { ok: true, item };
   } catch (e) {
+    await refundUsage(usageId);
     console.error('recalculateItemAction error', e);
     await sendErrorAlert('recalculateItemAction', e);
     return { ok: false, error: 'Não foi possível calcular esse item agora.' };

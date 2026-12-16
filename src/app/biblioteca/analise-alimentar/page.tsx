@@ -1,5 +1,6 @@
 'use client';
 
+import { reduzirFoto } from '@/lib/analise/reduzir-foto';
 import { useEffect, useRef, useState } from 'react';
 import { analyzeMealAction, recalculateItemAction, getUsageStatusAction } from './actions';
 import type { UsageStatus } from './actions';
@@ -80,9 +81,16 @@ export default function AnaliseAlimentarPage() {
     refreshUsage();
   }, []);
 
-  function handlePickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  async function handlePickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const original = e.target.files?.[0];
+    if (!original) return;
+    const file = await reduzirFoto(original);
+    if (file.size > 3.5 * 1024 * 1024) {
+      setError('Não consegui reduzir essa foto. Tire outra ou envie em JPG.');
+      e.target.value = '';
+      return;
+    }
+    setError(null);
     setPhotoFile(file);
     const reader = new FileReader();
     reader.onload = () => setPhotoPreview(reader.result as string);

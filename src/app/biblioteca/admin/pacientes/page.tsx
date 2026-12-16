@@ -43,7 +43,7 @@ export default async function PacientesPage() {
                     href={`/biblioteca/admin/pacientes/${p.id}`}
                     className="text-sm font-semibold text-green-deep hover:underline"
                   >
-                    Ver histórico
+                    Ver histórico e senha
                   </Link>
                 </td>
               </tr>
