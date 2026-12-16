@@ -41,6 +41,8 @@ export default function LoginPage() {
             </label>
             <input
               id="email"
+              name="email"
+              autoComplete="username"
               type="email"
               required
               value={email}

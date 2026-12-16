@@ -69,14 +69,14 @@ export default function DefinirSenhaPage() {
               <label htmlFor="password" className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
                 Nova senha
               </label>
-              <PasswordInput id="password" value={password} onChange={setPassword} />
+              <PasswordInput id="password" value={password} onChange={setPassword} autoComplete="new-password" />
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="confirm" className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
                 Confirme a senha
               </label>
-              <PasswordInput id="confirm" value={confirm} onChange={setConfirm} />
+              <PasswordInput id="confirm" value={confirm} onChange={setConfirm} autoComplete="new-password" />
             </div>
 
             {error && <p className="text-sm text-wine">{error}</p>}

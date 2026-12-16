@@ -8,10 +8,12 @@ export default function PasswordInput({
   id,
   value,
   onChange,
+  autoComplete = 'current-password',
 }: {
   id: string;
   value: string;
   onChange: (value: string) => void;
+  autoComplete?: 'current-password' | 'new-password';
 }) {
   const [visible, setVisible] = useState(false);
 
@@ -19,6 +21,8 @@ export default function PasswordInput({
     <div className="relative">
       <input
         id={id}
+        name={id}
+        autoComplete={autoComplete}
         type={visible ? 'text' : 'password'}
         required
         autoCapitalize="none"
