@@ -96,6 +96,22 @@ export async function resetPatientPasswordAction(patientId: string, birthDate: s
   return { name: profile.full_name ?? '', email: data.user?.email ?? '', tempPassword };
 }
 
+export async function deletePatientAction(patientId: string) {
+  await requireAdmin();
+
+  const admin = createAdminClient();
+  const { data: profile } = await admin.from('profiles').select('role').eq('id', patientId).single();
+  // Nunca apaga uma conta admin por aqui.
+  if (profile?.role !== 'patient') return { error: 'Só é possível apagar acessos de pacientes.' };
+
+  // Perfil, favoritos, guias vistos, uso e análises saem junto (on delete cascade no banco).
+  const { error } = await admin.auth.admin.deleteUser(patientId);
+  if (error) return { error: 'Não foi possível apagar o acesso agora. Tente de novo.' };
+
+  revalidatePath('/biblioteca/admin/pacientes');
+  return {};
+}
+
 export async function createPatient(formData: FormData) {
   await requireAdmin();
 

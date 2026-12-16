@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import ShareAccess from '../ShareAccess';
 import ResetPasswordButton from './ResetPasswordButton';
+import DeleteAccessButton from './DeleteAccessButton';
 import type { AnalysisResult, DescribedFood, ManualItemInput } from '@/lib/analise/types';
 
 type SavedAnalysis = {
@@ -38,6 +41,14 @@ export default async function PacienteHistoricoPage({ params }: { params: Promis
 
   if (!patient) notFound();
 
+  // O e-mail fica no Auth e exige a chave secreta: só busca se quem está vendo é a administradora.
+  let patientEmail = '';
+  const { data: viewer } = await supabase.from('profiles').select('role').eq('id', user?.id ?? '').single();
+  if (viewer?.role === 'admin' && patient.role === 'patient') {
+    const { data: account } = await createAdminClient().auth.admin.getUserById(patient.id);
+    patientEmail = account.user?.email ?? '';
+  }
+
   const { data, error } = await supabase
     .from('meal_analyses')
     .select('id, created_at, model, had_photo, input, result')
@@ -58,6 +69,16 @@ export default async function PacienteHistoricoPage({ params }: { params: Promis
         {analyses.length === 100 ? '+, mostrando as 100 mais recentes' : ''}). A foto não fica salva — só o que
         a paciente informou e o resultado da IA.
       </p>
+
+      {patientEmail && (
+        <div className="mb-6">
+          <p className="text-sm font-semibold text-green">Enviar mensagem de acesso</p>
+          <p className="text-xs text-ink-soft">
+            {patientEmail} · vai sem a senha. Para enviar com a senha, use &quot;Redefinir senha&quot;.
+          </p>
+          <ShareAccess name={patient.full_name ?? ''} email={patientEmail} />
+        </div>
+      )}
 
       {patient.role === 'patient' && <ResetPasswordButton patientId={patient.id} />}
 
@@ -160,6 +181,10 @@ export default async function PacienteHistoricoPage({ params }: { params: Promis
           );
         })}
       </div>
+
+      {patient.role === 'patient' && (
+        <DeleteAccessButton patientId={patient.id} name={patient.full_name || 'este paciente'} />
+      )}
     </div>
   );
 }

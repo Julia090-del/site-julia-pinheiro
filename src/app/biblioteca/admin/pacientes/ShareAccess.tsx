@@ -5,14 +5,14 @@ import { useState } from 'react';
 const SITE = 'https://www.juliapinheironutri.com.br';
 
 // Mensagem pronta com o acesso, para a nutricionista conferir e enviar do próprio WhatsApp ou e-mail.
-function accessMessage(name: string, email: string, password: string) {
+function accessMessage(name: string, email: string, password?: string) {
   const firstName = name.trim().split(/\s+/)[0];
   return `Olá${firstName ? `, ${firstName}` : ''}! Que bom ter você no acompanhamento.
 
 Seu acesso à Área +eStratégia:
 ${SITE}/biblioteca
 E-mail: ${email}
-Senha provisória: ${password}
+${password ? `Senha provisória: ${password}` : 'Senha: a que você já recebeu (se esqueceu, me avise).'}
 
 Se quiser, depois de entrar você pode criar a sua própria senha:
 ${SITE}/biblioteca/definir-senha
@@ -31,7 +31,7 @@ Júlia`;
 const buttonClass =
   'focus-ring rounded-full border border-green bg-white px-4 py-2 text-sm font-bold text-green hover:bg-green/10';
 
-export default function ShareAccess({ name, email, password }: { name: string; email: string; password: string }) {
+export default function ShareAccess({ name, email, password }: { name: string; email: string; password?: string }) {
   const [copied, setCopied] = useState(false);
   const message = accessMessage(name, email, password);
   const subject = 'Seu acesso à Área +eStratégia';
