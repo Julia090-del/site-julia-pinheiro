@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from 'react';
 import { resetPatientPasswordAction } from '../../../actions';
+import ShareAccess from '../ShareAccess';
 
 export default function ResetPasswordButton({ patientId }: { patientId: string }) {
   const [isPending, startTransition] = useTransition();
   const [birthDate, setBirthDate] = useState('');
-  const [result, setResult] = useState<{ error?: string; tempPassword?: string } | null>(null);
+  const [result, setResult] = useState<{ error?: string; name?: string; email?: string; tempPassword?: string } | null>(null);
 
   function handleClick() {
     if (!window.confirm('Redefinir a senha? A senha atual da paciente deixa de funcionar.')) return;
@@ -36,11 +37,12 @@ export default function ResetPasswordButton({ patientId }: { patientId: string }
       </button>
       {result?.error && <p className="mt-3 text-sm text-wine">{result.error}</p>}
       {result?.tempPassword && (
-        <p className="mt-3 rounded-xl bg-green/10 p-4 text-sm text-green-deep">
+        <div className="mt-3 rounded-xl bg-green/10 p-4 text-sm text-green-deep">
           Senha provisória: <strong>{result.tempPassword}</strong>
           <br />
-          Ela só aparece agora — copie e envie à paciente.
-        </p>
+          Ela só aparece agora — envie à paciente.
+          <ShareAccess name={result.name ?? ''} email={result.email ?? ''} password={result.tempPassword} />
+        </div>
       )}
     </div>
   );

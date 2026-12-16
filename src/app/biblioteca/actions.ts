@@ -83,17 +83,17 @@ export async function resetPatientPasswordAction(patientId: string, birthDate: s
   await requireAdmin();
 
   const admin = createAdminClient();
-  const { data: profile } = await admin.from('profiles').select('role').eq('id', patientId).single();
+  const { data: profile } = await admin.from('profiles').select('role, full_name').eq('id', patientId).single();
   // Nunca troca a senha de uma conta admin por aqui.
   if (profile?.role !== 'patient') return { error: 'Só é possível gerar senha para pacientes.' };
 
   const tempPassword = buildTempPassword(birthDate);
   if (!tempPassword) return { error: 'Informe uma data de nascimento válida.' };
 
-  const { error } = await admin.auth.admin.updateUserById(patientId, { password: tempPassword });
+  const { data, error } = await admin.auth.admin.updateUserById(patientId, { password: tempPassword });
   if (error) return { error: 'Não foi possível gerar a senha agora. Tente de novo.' };
 
-  return { tempPassword };
+  return { name: profile.full_name ?? '', email: data.user?.email ?? '', tempPassword };
 }
 
 export async function createPatient(formData: FormData) {
@@ -121,5 +121,5 @@ export async function createPatient(formData: FormData) {
   }
 
   revalidatePath('/biblioteca/admin/pacientes');
-  return { success: true, email, tempPassword };
+  return { success: true, name: fullName, email, tempPassword };
 }

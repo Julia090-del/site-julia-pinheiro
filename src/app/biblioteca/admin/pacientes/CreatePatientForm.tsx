@@ -2,10 +2,11 @@
 
 import { useState, useTransition } from 'react';
 import { createPatient } from '../../actions';
+import ShareAccess from './ShareAccess';
 
 export default function CreatePatientForm() {
   const [isPending, startTransition] = useTransition();
-  const [result, setResult] = useState<{ error?: string; success?: boolean; email?: string; tempPassword?: string } | null>(
+  const [result, setResult] = useState<{ error?: string; success?: boolean; name?: string; email?: string; tempPassword?: string } | null>(
     null
   );
 
@@ -77,8 +78,9 @@ export default function CreatePatientForm() {
             Senha provisória: <strong>{result.tempPassword}</strong>
           </p>
           <p className="mt-2 text-xs text-ink-soft">
-            Essa senha só aparece uma vez aqui — copie e envie ao paciente agora.
+            Essa senha só aparece uma vez aqui — envie ao paciente agora.
           </p>
+          <ShareAccess name={result.name ?? ''} email={result.email ?? ''} password={result.tempPassword ?? ''} />
         </div>
       )}
     </div>
