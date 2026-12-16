@@ -28,12 +28,14 @@ export default function BibliotecaHome({
   guides,
   favoriteIds,
   recentGuides,
+  showRecipes,
 }: {
   firstName: string;
   categories: Category[];
   guides: Guide[];
   favoriteIds: string[];
   recentGuides: Guide[];
+  showRecipes: boolean;
 }) {
   const searchParams = useSearchParams();
   const [categoria, setCategoria] = useState(searchParams.get('categoria') ?? '');
@@ -72,7 +74,7 @@ export default function BibliotecaHome({
   return (
     <main id="conteudos" className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
       {/* Saudação */}
-      <p className="mb-1 font-serif text-sm italic text-wine">Área eStrat+</p>
+      <p className="mb-1 font-serif text-sm italic text-wine">Área +eStratégia</p>
       <h1 className="mb-1.5 font-serif text-2xl text-green sm:text-3xl">
         Olá{firstName ? `, ${firstName}` : ''}!
       </h1>
@@ -196,7 +198,7 @@ export default function BibliotecaHome({
       )}
 
       {/* Categorias */}
-      {categories.length > 0 && (
+      {(
         <div className="mb-6 flex flex-wrap gap-2">
           <button
             type="button"
@@ -224,6 +226,15 @@ export default function BibliotecaHome({
               {c.name}
             </button>
           ))}
+          {showRecipes && (
+            <Link
+              href="/biblioteca/receitas"
+              className="flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-4 py-2 text-sm font-semibold text-ink-soft transition hover:border-wine/40"
+            >
+              <Icon name="chefHat" size={14} />
+              Receitas saudáveis
+            </Link>
+          )}
         </div>
       )}
 

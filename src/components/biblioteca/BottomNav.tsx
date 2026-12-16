@@ -15,6 +15,12 @@ const ITEMS = [
     isActive: (p: string) => p.startsWith('/biblioteca/guia'),
   },
   {
+    href: '/biblioteca/receitas',
+    icon: 'chefHat',
+    label: 'Receitas',
+    isActive: (p: string) => p.startsWith('/biblioteca/receitas'),
+  },
+  {
     href: '/biblioteca/analise-alimentar',
     icon: 'camera',
     label: 'Analisar',
@@ -23,8 +29,9 @@ const ITEMS = [
   { href: '/biblioteca#favoritos', icon: 'heart', label: 'Favoritos', isActive: () => false },
 ];
 
-export default function BottomNav({ isAdmin }: { isAdmin: boolean }) {
+export default function BottomNav({ isAdmin, showRecipes }: { isAdmin: boolean; showRecipes: boolean }) {
   const pathname = usePathname();
+  const items = ITEMS.filter((item) => showRecipes || item.href !== '/biblioteca/receitas');
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -63,7 +70,7 @@ export default function BottomNav({ isAdmin }: { isAdmin: boolean }) {
         className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-black/10 bg-cream/95 backdrop-blur sm:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        {ITEMS.map((item) => {
+        {items.map((item) => {
           const active = item.isActive(pathname);
           return (
             <Link

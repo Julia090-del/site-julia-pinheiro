@@ -5,17 +5,18 @@ import { signOut } from './actions';
 import { Icon } from '@/lib/biblioteca/icons';
 import RegisterServiceWorker from '@/components/biblioteca/RegisterServiceWorker';
 import BottomNav from '@/components/biblioteca/BottomNav';
+import { canSeeRecipes } from '@/lib/receitas/access';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Área eStrat+',
-    template: '%s | Área eStrat+',
+    default: 'Área +eStratégia',
+    template: '%s | Área +eStratégia',
   },
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Área eStrat+',
+    title: 'Área +eStratégia',
   },
   icons: {
     icon: '/icons/icon-512.png',
@@ -43,6 +44,8 @@ export default async function BibliotecaLayout({ children }: { children: React.R
     role = profile?.role ?? null;
   }
 
+  const showRecipes = canSeeRecipes(role);
+
   return (
     <div className="min-h-screen bg-cream">
       <RegisterServiceWorker />
@@ -53,9 +56,19 @@ export default async function BibliotecaLayout({ children }: { children: React.R
               href="/biblioteca"
               className="flex-shrink-0 whitespace-nowrap font-serif text-base text-green sm:text-lg"
             >
-              Área eStrat+
+              Área +eStratégia
             </Link>
             <nav className="flex items-center gap-3 text-sm font-semibold text-ink-soft sm:gap-4">
+              {showRecipes && (
+                <Link
+                  href="/biblioteca/receitas"
+                  aria-label="Receitas"
+                  className="flex items-center whitespace-nowrap hover:text-wine"
+                >
+                  <Icon name="chefHat" size={18} className="sm:hidden" />
+                  <span className="hidden sm:inline">Receitas</span>
+                </Link>
+              )}
               <Link
                 href="/biblioteca/analise-alimentar"
                 aria-label="Análise de Refeição"
@@ -79,7 +92,7 @@ export default async function BibliotecaLayout({ children }: { children: React.R
         </header>
       )}
       <div className={user ? 'pb-20 sm:pb-0' : ''}>{children}</div>
-      {user && <BottomNav isAdmin={role === 'admin'} />}
+      {user && <BottomNav isAdmin={role === 'admin'} showRecipes={showRecipes} />}
     </div>
   );
 }

@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     "emagrecimento",
     "hipertrofia",
     "saúde feminina",
-    "Método eStrat+",
+    "Método +eStratégia",
   ],
   authors: [{ name: siteConfig.fullName }],
   openGraph: {
@@ -43,14 +43,14 @@ export const metadata: Metadata = {
     siteName: "Júlia Pinheiro Nutricionista",
     title: "Júlia Pinheiro | Nutricionista em Goiânia e Online",
     description:
-      "Acompanhamento nutricional personalizado e estratégico com o Método eStrat+. Atendimento presencial em Goiânia e online.",
+      "Acompanhamento nutricional personalizado e estratégico com o Método +eStratégia. Atendimento presencial em Goiânia e online.",
     images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Júlia Pinheiro Nutricionista" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Júlia Pinheiro | Nutricionista em Goiânia e Online",
     description:
-      "Acompanhamento nutricional personalizado e estratégico com o Método eStrat+. Atendimento presencial em Goiânia e online.",
+      "Acompanhamento nutricional personalizado e estratégico com o Método +eStratégia. Atendimento presencial em Goiânia e online.",
     images: ["/og-image.jpg"],
   },
   robots: {

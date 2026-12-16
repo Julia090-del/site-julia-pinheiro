@@ -68,7 +68,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           className="mb-5 inline-flex items-center gap-1.5 text-sm font-bold text-green-soft"
         >
           <Icon name="chevronLeft" size={16} />
-          Voltar para {category?.name || 'a Área eStrat+'}
+          Voltar para {category?.name || 'a Área +eStratégia'}
         </Link>
 
         <div className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft/70">

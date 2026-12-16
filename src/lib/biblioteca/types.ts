@@ -24,6 +24,7 @@ export type NoteSection = {
   deck?: string;
   layout?: 'method';
   items: IconItem[];
+  link?: { href: string; label: string };
 };
 
 export type LabelBlock = { title: string; text: string };

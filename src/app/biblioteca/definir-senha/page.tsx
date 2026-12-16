@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import PasswordInput from '@/components/biblioteca/PasswordInput';
 
 export default function DefinirSenhaPage() {
   const [ready, setReady] = useState(false);
@@ -50,7 +51,7 @@ export default function DefinirSenhaPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-cream px-4">
       <div className="w-full max-w-sm rounded-2xl border border-black/10 bg-white p-8 shadow-sm">
-        <h1 className="mb-1 font-serif text-2xl text-green">Área eStrat+</h1>
+        <h1 className="mb-1 font-serif text-2xl text-green">Área +eStratégia</h1>
         <p className="mb-6 text-sm text-ink-soft">Defina sua senha de acesso.</p>
 
         {!ready && !done && (
@@ -68,30 +69,14 @@ export default function DefinirSenhaPage() {
               <label htmlFor="password" className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
                 Nova senha
               </label>
-              <input
-                id="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="focus-ring rounded-lg border border-black/15 px-3 py-2.5 text-sm"
-                placeholder="••••••••"
-              />
+              <PasswordInput id="password" value={password} onChange={setPassword} />
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="confirm" className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
                 Confirme a senha
               </label>
-              <input
-                id="confirm"
-                type="password"
-                required
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                className="focus-ring rounded-lg border border-black/15 px-3 py-2.5 text-sm"
-                placeholder="••••••••"
-              />
+              <PasswordInput id="confirm" value={confirm} onChange={setConfirm} />
             </div>
 
             {error && <p className="text-sm text-wine">{error}</p>}

@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import BibliotecaHome from '@/components/biblioteca/BibliotecaHome';
+import { canSeeRecipes } from '@/lib/receitas/access';
 
 export default async function BibliotecaHomePage() {
   const supabase = await createClient();
@@ -12,7 +13,7 @@ export default async function BibliotecaHomePage() {
 
   const [{ data: profile }, { data: categories }, { data: guides }, { data: favorites }, { data: views }] =
     await Promise.all([
-      supabase.from('profiles').select('full_name').eq('id', user.id).single(),
+      supabase.from('profiles').select('full_name, role').eq('id', user.id).single(),
       supabase.from('categories').select('slug, name, icon').order('sort_order', { ascending: true }),
       supabase
         .from('guides')
@@ -40,6 +41,7 @@ export default async function BibliotecaHomePage() {
         guides={guides ?? []}
         favoriteIds={(favorites ?? []).map((f) => f.guide_id)}
         recentGuides={recentGuides}
+        showRecipes={canSeeRecipes(profile?.role)}
       />
     </Suspense>
   );

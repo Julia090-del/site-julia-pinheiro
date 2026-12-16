@@ -17,9 +17,9 @@ export async function sendErrorAlert(context: string, error: unknown) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Área eStrat+ <onboarding@resend.dev>',
+        from: 'Área +eStratégia <onboarding@resend.dev>',
         to: ALERT_TO_EMAIL,
-        subject: `Erro na Área eStrat+: ${context}`,
+        subject: `Erro na Área +eStratégia: ${context}`,
         text: `Contexto: ${context}\n\nErro: ${message}\n\n${stack ?? ''}\n\nHorário: ${new Date().toISOString()}`,
       }),
     });

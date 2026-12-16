@@ -1,9 +1,55 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { analyzeMeal, recalculateSingleItem } from '@/lib/analise/anthropic';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { MODEL, analyzeMeal, recalculateSingleItem } from '@/lib/analise/anthropic';
 import { sendErrorAlert } from '@/lib/alert';
-import type { AnalysisResult, AnalyzedItem, ManualItemInput } from '@/lib/analise/types';
+import { HOUSEHOLD_UNITS, PREPARATION_METHODS } from '@/lib/analise/types';
+import type {
+  AnalysisResult,
+  AnalyzedItem,
+  DescribedFood,
+  HouseholdUnit,
+  ManualItemInput,
+} from '@/lib/analise/types';
+
+function parseManualItems(raw: unknown): ManualItemInput[] {
+  if (!raw) return [];
+  const parsed = JSON.parse(String(raw));
+  if (!Array.isArray(parsed)) return [];
+  const items: ManualItemInput[] = [];
+  for (const it of parsed.slice(0, 20)) {
+    const name = String(it?.name ?? '').trim().slice(0, 60);
+    if (!name) continue;
+    const grams = Number(it?.grams);
+    if (grams > 0 && grams <= 5000) {
+      items.push({ name, grams });
+      continue;
+    }
+    const qty = Number(it?.measure?.qty);
+    const unit = String(it?.measure?.unit ?? '');
+    if (qty > 0 && qty <= 100 && (HOUSEHOLD_UNITS as readonly string[]).includes(unit)) {
+      items.push({ name, measure: { qty, unit: unit as HouseholdUnit } });
+    }
+  }
+  return items;
+}
+
+function parseDescribedFoods(raw: unknown): DescribedFood[] {
+  if (!raw) return [];
+  const parsed = JSON.parse(String(raw));
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .slice(0, 15)
+    .map((f) => ({
+      name: String(f?.name ?? '').trim().slice(0, 60),
+      method: String(f?.method ?? ''),
+    }))
+    .filter(
+      (f): f is DescribedFood =>
+        f.name.length > 0 && (PREPARATION_METHODS as readonly string[]).includes(f.method)
+    );
+}
 
 type UsageKind = 'analysis_photo' | 'analysis_manual' | 'correction';
 
@@ -15,7 +61,7 @@ const WEEKLY_LIMITS: Record<UsageKind, number> = {
 
 const LIMIT_MESSAGES: Record<UsageKind, string> = {
   analysis_photo: `Você já usou suas ${WEEKLY_LIMITS.analysis_photo} análises por foto desta semana. O limite renova conforme os dias passam — tente novamente em breve.`,
-  analysis_manual: `Você já usou suas ${WEEKLY_LIMITS.analysis_manual} análises por gramas informadas desta semana. O limite renova conforme os dias passam — tente novamente em breve.`,
+  analysis_manual: `Você já usou suas ${WEEKLY_LIMITS.analysis_manual} análises por gramas ou medidas caseiras informadas desta semana. O limite renova conforme os dias passam — tente novamente em breve.`,
   correction: `Você já usou o limite de correções/adições desta semana. Tente novamente em breve.`,
 };
 
@@ -106,7 +152,9 @@ export async function analyzeMealAction(formData: FormData): Promise<
     const { supabase, userId, isAdmin } = await requireUser();
 
     const manualItemsRaw = formData.get('manualItems');
-    const manualItems: ManualItemInput[] = manualItemsRaw ? JSON.parse(String(manualItemsRaw)) : [];
+    const manualItems = parseManualItems(manualItemsRaw);
+
+    const describedFoods = parseDescribedFoods(formData.get('describedFoods'));
 
     const file = formData.get('photo');
     let imageBase64: string | undefined;
@@ -125,13 +173,49 @@ export async function analyzeMealAction(formData: FormData): Promise<
       return { ok: false, error: 'Envie uma foto ou informe pelo menos um alimento.' };
     }
 
+    // Pergunta obrigatória com foto: tem bebida? (sim/nao) e, se sim, qual.
+    let drink: string | null | undefined;
+    if (imageBase64) {
+      const hasDrink = String(formData.get('hasDrink') ?? '');
+      const drinkName = String(formData.get('drinkName') ?? '').trim().slice(0, 60);
+      if (hasDrink !== 'sim' && hasDrink !== 'nao') {
+        return { ok: false, error: 'Informe se há alguma bebida na foto.' };
+      }
+      if (hasDrink === 'sim' && !drinkName) {
+        return { ok: false, error: 'Informe qual é a bebida da foto.' };
+      }
+      drink = hasDrink === 'sim' ? drinkName : null;
+    }
+
+    if (imageBase64 && describedFoods.length === 0) {
+      return {
+        ok: false,
+        error: 'Informe quais alimentos estão no prato e o método de preparo de cada um (cozido, frito, grelhado...).',
+      };
+    }
+
     const usageKind: UsageKind = imageBase64 ? 'analysis_photo' : 'analysis_manual';
     const usage = await checkAndRecordUsage(supabase, userId, isAdmin, usageKind);
     if (!usage.allowed) {
       return { ok: false, error: usage.error };
     }
 
-    const data = await analyzeMeal({ imageBase64, imageMediaType, manualItems });
+    const data = await analyzeMeal({ imageBase64, imageMediaType, manualItems, describedFoods, drink });
+
+    // Guarda no histórico (só dados, sem a foto). Se falhar, não atrapalha a paciente.
+    try {
+      const { error: saveError } = await createAdminClient().from('meal_analyses').insert({
+        patient_id: userId,
+        model: MODEL,
+        had_photo: !!imageBase64,
+        input: { describedFoods, drink: drink ?? null, manualItems },
+        result: data,
+      });
+      if (saveError) throw saveError;
+    } catch (saveErr) {
+      console.error('meal_analyses insert error', saveErr);
+    }
+
     return { ok: true, data };
   } catch (e) {
     console.error('analyzeMealAction error', e);

@@ -47,7 +47,7 @@ const whatsappMessages: Record<WhatsappTopic, string> = {
   semestral:
     "Olá, Júlia! Conheci seu trabalho pelo site e gostaria de saber mais sobre o acompanhamento semestral.",
   metodo:
-    "Olá, Júlia! Vi o Método eStrat+ no seu site e gostaria de entender melhor como funciona o acompanhamento.",
+    "Olá, Júlia! Vi o Método +eStratégia no seu site e gostaria de entender melhor como funciona o acompanhamento.",
   agendar:
     "Olá, Júlia! Gostaria de agendar meu acompanhamento nutricional. Pode me passar mais informações?",
   preconsulta:

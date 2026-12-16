@@ -126,3 +126,23 @@ alter table public.meal_analysis_usage enable row level security;
 
 create policy "meal_analysis_usage_owner" on public.meal_analysis_usage
   for all using (auth.uid() = patient_id) with check (auth.uid() = patient_id);
+
+-- (2026-12-03) histórico das análises de refeição — ver supabase/2026-12-03-meal-analyses.sql
+create table public.meal_analyses (
+  id uuid primary key default gen_random_uuid(),
+  patient_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  model text not null,
+  had_photo boolean not null default false,
+  -- o que o paciente informou: { describedFoods, drink, manualItems }
+  input jsonb not null,
+  -- resultado devolvido pela IA: { items, totals, uncertainNotes }
+  result jsonb not null
+);
+
+create index meal_analyses_patient_created_idx on public.meal_analyses (patient_id, created_at desc);
+
+alter table public.meal_analyses enable row level security;
+
+create policy "meal_analyses_select_admin" on public.meal_analyses
+  for select using (public.is_admin());

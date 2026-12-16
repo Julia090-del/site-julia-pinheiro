@@ -1,4 +1,4 @@
-// Minimal service worker — exists only so the Área eStrat+ qualifies as an
+// Minimal service worker — exists only so the Área +eStratégia qualifies as an
 // installable PWA. It does not cache anything, so content is always fresh.
 self.addEventListener('install', () => {
   self.skipWaiting();

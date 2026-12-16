@@ -21,12 +21,12 @@ export default function InstalarAppPage() {
 
   return (
     <main className="mx-auto max-w-xl px-4 py-10 sm:py-14">
-      <p className="mb-1 font-serif text-sm italic text-wine">Área eStrat+</p>
+      <p className="mb-1 font-serif text-sm italic text-wine">Área +eStratégia</p>
       <h1 className="mb-3 font-serif text-2xl text-green sm:text-3xl">
         Como acessar pelo celular e instalar como app
       </h1>
       <p className="mb-8 max-w-[55ch] text-ink-soft">
-        Um guia rápido para entrar na Área eStrat+ e deixá-la com cara de aplicativo no seu celular —
+        Um guia rápido para entrar na Área +eStratégia e deixá-la com cara de aplicativo no seu celular —
         sem precisar baixar nada de loja nenhuma.
       </p>
 
@@ -158,7 +158,7 @@ export default function InstalarAppPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/icons/icon-512.png"
-              alt="Ícone da Área eStrat+"
+              alt="Ícone da Área +eStratégia"
               className="h-14 w-14 flex-shrink-0 rounded-2xl shadow-sm"
             />
             <p className="text-xs text-ink-soft">

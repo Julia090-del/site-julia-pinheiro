@@ -20,7 +20,7 @@ export function Method() {
             O método
           </Eyebrow>
           <h2 className="mt-5 font-serif text-4xl font-semibold text-cream sm:text-5xl">
-            Método eStrat+
+            Método +eStratégia
           </h2>
           <p className="mt-4 font-serif text-xl italic text-taupe-soft sm:text-2xl">
             Minha forma de conduzir o acompanhamento nutricional.

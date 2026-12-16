@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Icon } from '@/lib/biblioteca/icons';
 import type { GuideContent as GuideContentType, IconItem, MethodStep } from '@/lib/biblioteca/types';
 
@@ -173,14 +174,24 @@ export default function GuideContent({ content }: { content: GuideContentType })
         <div key={gi}>
           <SectionTitle icon={group.icon || 'sparkles'}>{group.title}</SectionTitle>
           {group.deck && <p className="mb-4 max-w-[60ch] text-ink-soft">{group.deck}</p>}
-          {group.layout === 'method' ? (
-            <MethodSteps steps={group.items} />
-          ) : (
-            <div className="flex flex-col divide-y divide-black/10 rounded-2xl border border-black/10 bg-white px-5">
-              {group.items.map((b, i) => (
-                <InfoRow key={i} icon={b.icon || 'checkCircle'} title={b.title} text={b.text} />
-              ))}
-            </div>
+          {group.items.length > 0 &&
+            (group.layout === 'method' ? (
+              <MethodSteps steps={group.items} />
+            ) : (
+              <div className="flex flex-col divide-y divide-black/10 rounded-2xl border border-black/10 bg-white px-5">
+                {group.items.map((b, i) => (
+                  <InfoRow key={i} icon={b.icon || 'checkCircle'} title={b.title} text={b.text} />
+                ))}
+              </div>
+            ))}
+          {group.link && (
+            <Link
+              href={group.link.href}
+              className="flex items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white px-5 py-4 text-sm font-semibold text-wine transition hover:bg-wine/5"
+            >
+              {group.link.label}
+              <Icon name="arrowRight" size={18} className="flex-shrink-0" />
+            </Link>
           )}
         </div>
       ))}
