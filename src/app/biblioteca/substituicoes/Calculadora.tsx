@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import BuscaAlimento from '@/components/biblioteca/BuscaAlimento';
 import { GRUPOS, type Alimento } from '@/lib/biblioteca/substituicoes';
 
 const numero = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
@@ -35,18 +36,12 @@ export default function Calculadora() {
           <label htmlFor="alimento" className={rotulo}>
             Alimento do seu plano
           </label>
-          <select id="alimento" value={nome} onChange={(e) => setNome(e.target.value)} className={campo}>
-            <option value="">Escolha o alimento</option>
-            {GRUPOS.map((g) => (
-              <optgroup key={g.nome} label={g.nome}>
-                {g.alimentos.map((x) => (
-                  <option key={x.nome} value={x.nome}>
-                    {x.nome}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
+          <BuscaAlimento
+            id="alimento"
+            grupos={GRUPOS.map((g) => ({ nome: g.nome, itens: g.alimentos.map((x) => x.nome) }))}
+            valor={nome}
+            aoEscolher={setNome}
+          />
         </div>
         <div>
           <label htmlFor="gramas" className={rotulo}>
