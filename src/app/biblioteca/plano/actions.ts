@@ -53,3 +53,31 @@ export async function sendMealPhotoAction(form: FormData) {
   revalidatePath('/biblioteca/plano');
   return { ok: true };
 }
+
+export async function deleteMealPhotoAction(id: string) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: 'Entre novamente para apagar a foto.' };
+
+  // Só a própria pessoa apaga a própria foto.
+  const admin = createAdminClient();
+  const { data: foto } = await admin
+    .from('meal_photos')
+    .select('path')
+    .eq('id', id)
+    .eq('patient_id', user.id)
+    .maybeSingle();
+  if (!foto) return { error: 'Não encontrei essa foto. Atualize a página.' };
+
+  const falha = { error: 'Não foi possível apagar a foto agora. Tente de novo.' };
+  // Primeiro o arquivo: se falhar, o registro continua e dá para tentar de novo.
+  const removida = await admin.storage.from(BUCKET_FOTOS).remove([foto.path]);
+  if (removida.error) return falha;
+  const { error } = await admin.from('meal_photos').delete().eq('id', id).eq('patient_id', user.id);
+  if (error) return falha;
+
+  revalidatePath('/biblioteca/plano');
+  return { ok: true };
+}

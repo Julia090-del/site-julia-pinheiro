@@ -5,8 +5,10 @@ import { createClient } from '@/lib/supabase/server';
 import { Icon } from '@/lib/biblioteca/icons';
 import { GRUPOS } from '@/lib/biblioteca/substituicoes';
 import type { Plano } from '@/lib/plano';
-import { horaBR, inicioDeHoje } from '@/lib/fotos';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { BUCKET_FOTOS, horaBR, inicioDeHoje } from '@/lib/fotos';
 import EnviarFoto from './EnviarFoto';
+import FotoEnviada from './FotoEnviada';
 
 export const metadata: Metadata = { title: 'Meu plano alimentar' };
 
@@ -31,10 +33,19 @@ export default async function PlanoPage() {
   // Se a tabela de fotos ainda não existir, o botão de foto não aparece.
   const { data: fotos, error: semFotos } = await supabase
     .from('meal_photos')
-    .select('meal, created_at')
+    .select('id, meal, path, created_at')
     .eq('patient_id', user.id)
     .gte('created_at', inicioDeHoje())
     .order('created_at');
+
+  // Links temporários para a pessoa ver as próprias fotos de hoje (o espaço é privado).
+  const links = new Map<string, string>();
+  if (fotos?.length) {
+    const { data: assinados } = await createAdminClient()
+      .storage.from(BUCKET_FOTOS)
+      .createSignedUrls(fotos.map((f) => f.path), 3600);
+    assinados?.forEach((a) => a.path && a.signedUrl && links.set(a.path, a.signedUrl));
+  }
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-5 sm:py-8">
@@ -102,9 +113,7 @@ export default async function PlanoPage() {
                   {fotos
                     ?.filter((f) => f.meal === r.nome)
                     .map((f) => (
-                      <p key={f.created_at} className="mt-2 text-sm font-semibold text-green">
-                        Foto enviada hoje às {horaBR(f.created_at)}
-                      </p>
+                      <FotoEnviada key={f.id} id={f.id} url={links.get(f.path)} hora={horaBR(f.created_at)} />
                     ))}
                   <EnviarFoto refeicao={r.nome} />
                 </>
