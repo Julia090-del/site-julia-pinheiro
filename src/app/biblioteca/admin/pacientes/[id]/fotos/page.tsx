@@ -41,7 +41,7 @@ export default async function FotosDaPacientePage({ params }: { params: Promise<
 
   return (
     <div>
-      <Link href={`/biblioteca/admin/pacientes/${id}`} className="text-sm font-semibold text-green-deep hover:underline">
+      <Link href={`/biblioteca/admin/pacientes/${id}`} className="botao-voltar mb-3">
         ← {patient.full_name || 'Paciente'}
       </Link>
       <h1 className="mb-1 mt-3 font-serif text-2xl text-green">Fotos das refeições</h1>

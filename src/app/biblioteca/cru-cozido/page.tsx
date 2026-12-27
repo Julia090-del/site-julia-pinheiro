@@ -10,7 +10,7 @@ export default function CruCozidoPage() {
     <main className="mx-auto max-w-3xl px-4 py-5 sm:py-8">
       <Link
         href="/biblioteca"
-        className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-green-soft"
+        className="botao-voltar mb-3"
       >
         <Icon name="chevronLeft" size={16} />
         Início

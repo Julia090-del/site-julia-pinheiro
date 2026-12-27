@@ -65,7 +65,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       <div className="mx-auto max-w-3xl px-4 py-5 sm:py-8">
         <Link
           href={`/biblioteca?categoria=${encodeURIComponent(guide.category_slug)}`}
-          className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-green-soft"
+          className="botao-voltar mb-3"
         >
           <Icon name="chevronLeft" size={16} />
           Voltar para {category?.name || 'a Área +eStratégia'}

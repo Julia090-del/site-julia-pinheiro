@@ -19,7 +19,7 @@ export default async function ReceitasGuiaPage({ params }: { params: Promise<{ g
     <main className="mx-auto max-w-3xl px-4 py-8">
       <Link
         href="/biblioteca/receitas"
-        className="mb-5 inline-flex items-center gap-1.5 text-sm font-bold text-green-soft"
+        className="botao-voltar mb-3"
       >
         <Icon name="chevronLeft" size={16} />
         Voltar para Receitas

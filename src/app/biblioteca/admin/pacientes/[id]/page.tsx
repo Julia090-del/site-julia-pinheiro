@@ -60,7 +60,7 @@ export default async function PacienteHistoricoPage({ params }: { params: Promis
 
   return (
     <div>
-      <Link href="/biblioteca/admin/pacientes" className="text-sm font-semibold text-green-deep hover:underline">
+      <Link href="/biblioteca/admin/pacientes" className="botao-voltar mb-3">
         ← Pacientes
       </Link>
       <h1 className="mb-1 mt-3 font-serif text-2xl text-green">{patient.full_name || 'Paciente'}</h1>

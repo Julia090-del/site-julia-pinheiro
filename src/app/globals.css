@@ -111,3 +111,24 @@ body {
   outline-offset: 3px;
   border-radius: 2px;
 }
+
+/* Botão de voltar: área de toque grande e visível, para acertar com o dedo. */
+@layer components {
+  .botao-voltar {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--color-green) 30%, transparent);
+    border-radius: 9999px;
+    padding: 0 1.5rem 0 1.125rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-green);
+    touch-action: manipulation;
+  }
+
+  .botao-voltar:active {
+    background: var(--color-cream-soft);
+  }
+}

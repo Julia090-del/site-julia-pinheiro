@@ -54,7 +54,7 @@ export default function RegrasPage() {
     <main className="mx-auto max-w-3xl px-4 py-8">
       <Link
         href="/biblioteca"
-        className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-ink-soft hover:text-wine"
+        className="botao-voltar mb-3"
       >
         <Icon name="chevronLeft" size={16} />
         Início
