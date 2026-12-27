@@ -133,15 +133,31 @@ export default function BibliotecaHome({
           </div>
           <Icon name="arrowRight" size={18} />
         </Link>
-        <a
-          href={NUTRIO_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="focus-ring flex items-center justify-between gap-3 border-b border-black/10 px-1 py-4 text-sm font-semibold text-ink transition hover:text-wine sm:w-64"
-        >
-          Acessar meu plano alimentar
-          <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
-        </a>
+        <div className="flex flex-col sm:w-64 sm:justify-center">
+          <Link
+            href="/biblioteca/substituicoes"
+            className="focus-ring flex items-center justify-between gap-3 border-b border-black/10 px-1 py-4 text-sm font-semibold text-ink transition hover:text-wine"
+          >
+            Calcular substituição
+            <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
+          </Link>
+          <Link
+            href="/biblioteca/cru-cozido"
+            className="focus-ring flex items-center justify-between gap-3 border-b border-black/10 px-1 py-4 text-sm font-semibold text-ink transition hover:text-wine"
+          >
+            Calcular cru e cozido
+            <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
+          </Link>
+          <a
+            href={NUTRIO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="focus-ring flex items-center justify-between gap-3 border-b border-black/10 px-1 py-4 text-sm font-semibold text-ink transition hover:text-wine"
+          >
+            Acessar meu plano alimentar
+            <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
+          </a>
+        </div>
       </div>
 
       {/* Busca */}
