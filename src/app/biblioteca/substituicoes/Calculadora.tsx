@@ -19,9 +19,17 @@ function medida(alimento: Alimento, gramas: number) {
 const campo = 'focus-ring w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-base text-ink';
 const rotulo = 'mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-ink-soft/70';
 
-export default function Calculadora() {
-  const [nome, setNome] = useState('');
-  const [quantidade, setQuantidade] = useState('');
+export default function Calculadora({
+  alimentoInicial = '',
+  gramasIniciais = '',
+}: {
+  alimentoInicial?: string;
+  gramasIniciais?: string;
+}) {
+  const [nome, setNome] = useState(() =>
+    GRUPOS.some((g) => g.alimentos.some((x) => x.nome === alimentoInicial)) ? alimentoInicial : ''
+  );
+  const [quantidade, setQuantidade] = useState(gramasIniciais);
 
   const grupo = GRUPOS.find((g) => g.alimentos.some((x) => x.nome === nome));
   const origem = grupo?.alimentos.find((x) => x.nome === nome);

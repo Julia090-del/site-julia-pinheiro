@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { limparPlano } from '@/lib/plano';
 
 export async function signOut() {
   const supabase = await createClient();
@@ -138,4 +139,29 @@ export async function createPatient(formData: FormData) {
 
   revalidatePath('/biblioteca/admin/pacientes');
   return { success: true, name: fullName, email, tempPassword };
+}
+
+export async function savePlanAction(patientId: string, plan: unknown, released: boolean) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const admin = createAdminClient();
+  const { data: profile } = await admin.from('profiles').select('role').eq('id', patientId).single();
+  // Paciente, ou a própria conta da nutricionista (para testar como fica).
+  if (profile?.role !== 'patient' && patientId !== user?.id) return { error: 'Paciente não encontrada.' };
+
+  const data = limparPlano(plan);
+  if (released && data.refeicoes.length === 0) return { error: 'Preencha ao menos uma refeição antes de liberar.' };
+
+  const { error } = await admin
+    .from('meal_plans')
+    .upsert({ patient_id: patientId, data, released, updated_at: new Date().toISOString() });
+  if (error) return { error: 'Não foi possível salvar o plano. Confira se o arquivo do banco já foi rodado.' };
+
+  revalidatePath('/biblioteca/plano');
+  revalidatePath(`/biblioteca/admin/pacientes/${patientId}/plano`);
+  return { ok: true };
 }

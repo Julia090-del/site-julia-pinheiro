@@ -70,6 +70,13 @@ export default async function PacienteHistoricoPage({ params }: { params: Promis
         a paciente informou e o resultado da IA.
       </p>
 
+      <Link
+        href={`/biblioteca/admin/pacientes/${patient.id}/plano`}
+        className="focus-ring mb-6 inline-flex min-h-11 items-center rounded-full bg-green px-5 text-sm font-semibold text-cream"
+      >
+        Plano alimentar
+      </Link>
+
       {patientEmail && (
         <div className="mb-6">
           <p className="text-sm font-semibold text-green">Enviar mensagem de acesso</p>

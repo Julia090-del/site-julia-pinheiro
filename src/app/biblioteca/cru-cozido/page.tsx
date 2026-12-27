@@ -23,8 +23,9 @@ export default function CruCozidoPage() {
       <Calculadora />
 
       <p className="mt-10 border-t border-black/10 pt-4 text-[13px] leading-relaxed text-ink-soft">
-        Fatores de cocção: tabela de Bognár, Centro Federal de Pesquisa em Nutrição da Alemanha (2002). São médias: o
-        resultado varia com a quantidade de água, o tempo, o ponto e o corte.
+        Fatores de cocção: Guia Prático de Indicadores de Pré-preparo e Preparo dos Alimentos (UFV, 2023). Para o que
+        ele não traz, o manual da UNIFAL (2023) e a tabela de Bognár (Alemanha, 2002). São médias: o resultado varia com a quantidade de água, o
+        tempo, o ponto e o corte.
       </p>
     </main>
   );

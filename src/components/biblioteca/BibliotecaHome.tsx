@@ -20,7 +20,6 @@ const QUICK_SHORTCUTS: { label: string; slug: string }[] = [
   { label: 'Tenho uma festa', slug: 'guia-de-festas-e-eventos' },
 ];
 
-const NUTRIO_URL = 'https://apps.apple.com/app/id6742196335';
 
 export default function BibliotecaHome({
   firstName,
@@ -133,30 +132,38 @@ export default function BibliotecaHome({
           </div>
           <Icon name="arrowRight" size={18} />
         </Link>
-        <div className="flex flex-col sm:w-64 sm:justify-center">
+        <div className="flex flex-col sm:w-72 sm:justify-center">
+          <p className="px-1 pt-2 font-serif text-lg text-green">Ferramentas</p>
           <Link
             href="/biblioteca/substituicoes"
             className="focus-ring flex items-center justify-between gap-3 border-b border-black/10 px-1 py-4 text-sm font-semibold text-ink transition hover:text-wine"
           >
-            Calcular substituição
+            <span>
+              <span className="block">Trocar um alimento</span>
+              <span className="block text-xs font-normal text-ink-soft">Não quer o do plano? Veja outras opções</span>
+            </span>
             <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
           </Link>
           <Link
             href="/biblioteca/cru-cozido"
             className="focus-ring flex items-center justify-between gap-3 border-b border-black/10 px-1 py-4 text-sm font-semibold text-ink transition hover:text-wine"
           >
-            Calcular cru e cozido
+            <span>
+              <span className="block">Peso cru e cozido</span>
+              <span className="block text-xs font-normal text-ink-soft">Quanto pesar antes de preparar</span>
+            </span>
             <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
           </Link>
-          <a
-            href={NUTRIO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/biblioteca/plano"
             className="focus-ring flex items-center justify-between gap-3 border-b border-black/10 px-1 py-4 text-sm font-semibold text-ink transition hover:text-wine"
           >
-            Acessar meu plano alimentar
+            <span>
+              <span className="block">Meu plano alimentar</span>
+              <span className="block text-xs font-normal text-ink-soft">Refeições e quantidades</span>
+            </span>
             <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
-          </a>
+          </Link>
         </div>
       </div>
 

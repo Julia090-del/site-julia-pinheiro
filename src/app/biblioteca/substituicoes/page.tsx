@@ -5,7 +5,14 @@ import Calculadora from './Calculadora';
 
 export const metadata: Metadata = { title: 'Substituições' };
 
-export default function SubstituicoesPage() {
+// Vindo do plano alimentar, o endereço já traz o alimento e as gramas.
+export default async function SubstituicoesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ alimento?: string; g?: string }>;
+}) {
+  const { alimento, g } = await searchParams;
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-5 sm:py-8">
       <Link
@@ -20,7 +27,7 @@ export default function SubstituicoesPage() {
         Não tem ou não quer um alimento do seu plano? Veja quanto comer de outro do mesmo grupo.
       </p>
 
-      <Calculadora />
+      <Calculadora alimentoInicial={alimento} gramasIniciais={g} />
 
       <p className="mt-10 border-t border-black/10 pt-4 text-[13px] leading-relaxed text-ink-soft">
         Fontes: tabela TACO (UNICAMP) e USDA. Os valores são estimativas, calculadas pelas calorias, e variam com o preparo e a marca. Troque apenas o
