@@ -4,26 +4,23 @@ import { Icon } from '@/lib/biblioteca/icons';
 
 export const metadata: Metadata = { title: 'Regras e combinados' };
 
-type Regra = { icon: string; titulo: string; texto: string };
+type Regra = { titulo: string; texto: string };
 
 const GRUPOS: { titulo: string; regras: Regra[] }[] = [
   {
     titulo: 'Atendimento e plano alimentar',
     regras: [
       {
-        icon: 'smartphone',
         titulo: 'Suporte pelo WhatsApp',
         texto:
           'Suporte via WhatsApp é exclusivo para dúvidas pontuais. Para ajustes maiores, a gente realinha na consulta.',
       },
       {
-        icon: 'clock',
         titulo: 'Prazo do plano alimentar',
         texto:
           'O Plano Alimentar personalizado é enviado em até 48h após a primeira consulta através do seu WhatsApp pessoal. Nas consultas de acompanhamento, o seu Plano Alimentar atualizado será enviado em até 24h.',
       },
       {
-        icon: 'checkCircle',
         titulo: 'Check-in quinzenal',
         texto:
           'Check-in quinzenal é fundamental para o suporte contínuo e resultados a longo prazo, fundamentais para a sua evolução. Lembrando que ele será enviado na Comunidade do Clube da Nutri via WhatsApp.',
@@ -34,19 +31,16 @@ const GRUPOS: { titulo: string; regras: Regra[] }[] = [
     titulo: 'Consultas',
     regras: [
       {
-        icon: 'alertCircle',
         titulo: 'Reagendamentos',
         texto:
           'Reagendamentos solicitados com menos de 48h de antecedência não serão aceitos. No caso de não comparecimento, a consulta é dada como “realizada”, ou seja, você perde a consulta.',
       },
       {
-        icon: 'clock',
         titulo: 'Limite de reagendamento',
         texto:
           'Só é possível realizar 1 (um) reagendamento por consulta com, no mínimo, 24h de antecedência. Em caso de não comparecimento ou desmarcação após esse período, a consulta será considerada como “realizada”.',
       },
       {
-        icon: 'bookmark',
         titulo: 'Intervalo entre consultas',
         texto:
           'O período entre cada consulta é de 30 dias, podendo se estender para (NO MÁXIMO) 45 dias.',
@@ -79,17 +73,11 @@ export default function RegrasPage() {
             <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-ink-soft/70">
               {g.titulo}
             </h2>
-            <div className="space-y-3">
+            <div className="divide-y divide-black/10 border-y border-black/10">
               {g.regras.map((r) => (
-                <article
-                  key={r.titulo}
-                  className="flex gap-4 rounded-2xl border border-black/10 bg-white p-5"
-                >
-                  <Icon name={r.icon} size={22} className="mt-0.5 flex-shrink-0 text-wine" />
-                  <div>
-                    <h3 className="mb-1 font-serif text-lg text-green">{r.titulo}</h3>
-                    <p className="text-ink-soft">{r.texto}</p>
-                  </div>
+                <article key={r.titulo} className="py-4">
+                  <h3 className="mb-1 font-serif text-base text-green">{r.titulo}</h3>
+                  <p className="text-[15px] leading-relaxed text-ink-soft">{r.texto}</p>
                 </article>
               ))}
             </div>

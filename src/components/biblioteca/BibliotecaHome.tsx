@@ -10,14 +10,14 @@ type Category = { slug: string; name: string; icon: string | null };
 
 type Guide = GuideCardData & { subtitle: string | null; updated_at: string | null };
 
-const QUICK_SHORTCUTS: { icon: string; label: string; slug: string }[] = [
-  { icon: 'utensils', label: 'Vou comer fora', slug: 'guia-de-restaurantes' },
-  { icon: 'droplet', label: 'Vou beber', slug: 'guia-de-bebidas-alcoolicas' },
-  { icon: 'compass', label: 'Vou viajar', slug: 'guia-de-viagens' },
-  { icon: 'heart', label: 'Vontade de doce', slug: 'controle-vontade-de-doces' },
-  { icon: 'leaf', label: 'Comi demais', slug: 'comi-demais-e-agora' },
-  { icon: 'shoppingBag', label: 'Vou ao supermercado', slug: 'estou-no-supermercado' },
-  { icon: 'sparkles', label: 'Tenho uma festa', slug: 'guia-de-festas-e-eventos' },
+const QUICK_SHORTCUTS: { label: string; slug: string }[] = [
+  { label: 'Vou comer fora', slug: 'guia-de-restaurantes' },
+  { label: 'Vou beber', slug: 'guia-de-bebidas-alcoolicas' },
+  { label: 'Vou viajar', slug: 'guia-de-viagens' },
+  { label: 'Vontade de doce', slug: 'controle-vontade-de-doces' },
+  { label: 'Comi demais', slug: 'comi-demais-e-agora' },
+  { label: 'Vou ao supermercado', slug: 'estou-no-supermercado' },
+  { label: 'Tenho uma festa', slug: 'guia-de-festas-e-eventos' },
 ];
 
 const NUTRIO_URL = 'https://apps.apple.com/app/id6742196335';
@@ -78,9 +78,9 @@ export default function BibliotecaHome({
 
   function renderRow(list: Guide[]) {
     return (
-      <div className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 pt-1">
+      <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:gap-4">
         {list.map((g) => (
-          <div key={g.id} className="flex w-[160px] flex-shrink-0 snap-start sm:w-[190px]">
+          <div key={g.id} className="flex w-[144px] flex-shrink-0 snap-start sm:w-[180px]">
             <GuideCard
               guide={g}
               categoryName={categoryNameBySlug.get(g.category_slug)}
@@ -95,46 +95,41 @@ export default function BibliotecaHome({
   return (
     <main id="conteudos" className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
       {/* Boas-vindas */}
-      <div className="mb-8 rounded-3xl bg-green px-5 py-5 text-cream sm:mb-12 shadow-lg shadow-green/20 sm:px-10 sm:py-10">
-        <p className="mb-1 font-serif text-sm italic text-cream/70">Área +eStratégia</p>
-        <h1 className="mb-2 font-serif text-2xl sm:mb-4 sm:text-4xl">
-          Olá{firstName ? `, ${firstName}` : ''}!
-        </h1>
-        <span aria-hidden className="mb-3 block h-0.5 w-12 rounded-full bg-wine" />
-        <p className="max-w-[46ch] font-serif text-base leading-snug sm:text-xl">
+      <div className="mb-8 rounded-2xl bg-green px-5 py-6 text-cream sm:mb-10 sm:px-10 sm:py-9">
+        <h1 className="mb-2.5 font-serif text-2xl sm:text-3xl">Olá{firstName ? `, ${firstName}` : ''}!</h1>
+        <p className="max-w-[52ch] font-serif text-[15px] leading-relaxed text-cream/90 sm:text-lg">
           Você não precisa ser perfeito(a). Mas precisa ser presente e comprometido com sua mudança.
           Estou com você pra isso!
         </p>
-        <p className="mt-3 text-sm text-cream/70">Júlia Pinheiro, sua nutricionista</p>
+        <p className="mt-3 text-xs text-cream/60">Júlia Pinheiro, sua nutricionista</p>
       </div>
 
       {/* Acesso rápido */}
-      <p className="mb-3 text-xs font-bold uppercase tracking-wide text-ink-soft/70">
+      <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-ink-soft/70">
         O que você precisa hoje?
       </p>
-      <div className="mb-12 -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
+      <div className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {QUICK_SHORTCUTS.map((s) => (
           <Link
             key={s.slug}
             href={`/biblioteca/guia/${s.slug}`}
-            className="flex flex-shrink-0 items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-wine/30 hover:text-wine"
+            className="focus-ring flex-shrink-0 rounded-full border border-black/10 px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-wine/40 hover:text-wine"
           >
-            <Icon name={s.icon} size={16} className="text-wine" />
             {s.label}
           </Link>
         ))}
       </div>
 
       {/* Análise de refeição + plano alimentar */}
-      <div className="mb-12 flex flex-col gap-4 sm:flex-row">
+      <div className="mb-8 flex flex-col gap-1 sm:flex-row sm:items-stretch sm:gap-6">
         <Link
           href="/biblioteca/analise-alimentar"
-          className="flex flex-1 items-center gap-4 rounded-2xl border border-wine/15 bg-wine px-5 py-4 text-cream transition hover:bg-wine-deep"
+          className="flex flex-1 items-center gap-4 rounded-2xl bg-wine px-5 py-4 text-cream transition hover:bg-wine-deep"
         >
           <Icon name="camera" size={22} />
           <div className="flex-1">
-            <p className="font-serif text-lg">Analisar minha refeição</p>
-            <p className="text-sm text-cream/80">Envie uma foto e tenha uma estimativa</p>
+            <p className="font-serif text-base sm:text-lg">Analisar minha refeição</p>
+            <p className="text-[13px] text-cream/80">Envie uma foto e tenha uma estimativa</p>
           </div>
           <Icon name="arrowRight" size={18} />
         </Link>
@@ -142,18 +137,15 @@ export default function BibliotecaHome({
           href={NUTRIO_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-3 rounded-2xl border border-black/10 bg-white px-5 py-4 text-ink transition hover:border-green/30 sm:flex-col sm:items-start sm:justify-center sm:gap-1"
+          className="focus-ring flex items-center justify-between gap-3 border-b border-black/10 px-1 py-4 text-sm font-semibold text-ink transition hover:text-wine sm:w-64"
         >
-          <Icon name="smartphone" size={20} className="text-green-soft" />
-          <span className="font-serif text-sm leading-tight sm:text-base">
-            Acessar meu
-            <br className="hidden sm:block" /> plano alimentar
-          </span>
+          Acessar meu plano alimentar
+          <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
         </a>
       </div>
 
       {/* Busca */}
-      <div className="mb-12">
+      <div className="mb-10">
         <div className="relative">
           <Icon
             name="search"
@@ -165,44 +157,44 @@ export default function BibliotecaHome({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="O que você está procurando?"
-            className="focus-ring w-full rounded-full border border-black/10 bg-white py-3 pl-11 pr-4 text-sm placeholder:text-ink-soft/50"
+            className="focus-ring w-full rounded-full border border-black/10 bg-white py-3 pl-11 pr-4 text-base placeholder:text-ink-soft/50 sm:text-sm"
           />
         </div>
       </div>
 
       {/* Continue de onde parou */}
       {recentGuides.length > 0 && !search && (
-        <section className="mb-12">
-          <h2 className="mb-4 font-serif text-xl text-green after:mt-2 after:block after:h-0.5 after:w-10 after:rounded-full after:bg-wine sm:text-2xl">Continue de onde parou</h2>
+        <section className="mb-10">
+          <h2 className="mb-4 font-serif text-lg text-green after:mt-2 after:block after:h-px after:w-8 after:bg-wine sm:text-xl">Continue de onde parou</h2>
           {renderRow(recentGuides)}
         </section>
       )}
 
       {/* Favoritos */}
       {favoriteGuides.length > 0 && !search && (
-        <section id="favoritos" className="mb-12 scroll-mt-20">
-          <h2 className="mb-4 font-serif text-xl text-green after:mt-2 after:block after:h-0.5 after:w-10 after:rounded-full after:bg-wine sm:text-2xl">Meus favoritos</h2>
+        <section id="favoritos" className="mb-10 scroll-mt-20">
+          <h2 className="mb-4 font-serif text-lg text-green after:mt-2 after:block after:h-px after:w-8 after:bg-wine sm:text-xl">Meus favoritos</h2>
           {renderRow(favoriteGuides)}
         </section>
       )}
 
       {/* Destaques */}
       {browsing && (
-        <section className="mb-12">
-          <h2 className="mb-4 font-serif text-xl text-green after:mt-2 after:block after:h-0.5 after:w-10 after:rounded-full after:bg-wine sm:text-2xl">Destaques</h2>
+        <section className="mb-10">
+          <h2 className="mb-4 font-serif text-lg text-green after:mt-2 after:block after:h-px after:w-8 after:bg-wine sm:text-xl">Destaques</h2>
           {renderRow(highlights)}
         </section>
       )}
 
       {/* Categorias */}
-      <div id="categorias" className="mb-8 flex scroll-mt-20 flex-wrap gap-2">
+      <div id="categorias" className="-mx-4 mb-8 flex scroll-mt-20 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:flex-wrap">
           <button
             type="button"
             onClick={() => setCategoria('')}
-            className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+            className={`flex-shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition ${
               !categoria
                 ? 'border-wine bg-wine text-cream'
-                : 'border-black/10 bg-white text-ink-soft hover:border-wine/40'
+                : 'border-black/10 text-ink-soft hover:border-wine/40'
             }`}
           >
             Todos
@@ -212,22 +204,20 @@ export default function BibliotecaHome({
               key={c.slug}
               type="button"
               onClick={() => setCategoria(c.slug)}
-              className={`flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+              className={`flex-shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition ${
                 categoria === c.slug
                   ? 'border-wine bg-wine text-cream'
-                  : 'border-black/10 bg-white text-ink-soft hover:border-wine/40'
+                  : 'border-black/10 text-ink-soft hover:border-wine/40'
               }`}
             >
-              {c.icon && <Icon name={c.icon} size={14} />}
               {c.name}
             </button>
           ))}
           {showRecipes && (
             <Link
               href="/biblioteca/receitas"
-              className="flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-4 py-2 text-sm font-semibold text-ink-soft transition hover:border-wine/40"
+              className="flex-shrink-0 rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-ink-soft transition hover:border-wine/40"
             >
-              <Icon name="chefHat" size={14} />
               Receitas saudáveis
             </Link>
           )}
@@ -239,9 +229,9 @@ export default function BibliotecaHome({
           const list = guides.filter((g) => g.category_slug === c.slug);
           if (list.length === 0) return null;
           return (
-            <section key={c.slug} className="mb-12">
+            <section key={c.slug} className="mb-10">
               <div className="flex items-start justify-between gap-3">
-                <h2 className="mb-4 font-serif text-xl text-green after:mt-2 after:block after:h-0.5 after:w-10 after:rounded-full after:bg-wine sm:text-2xl">{c.name}</h2>
+                <h2 className="mb-4 font-serif text-lg text-green after:mt-2 after:block after:h-px after:w-8 after:bg-wine sm:text-xl">{c.name}</h2>
                 <button
                   type="button"
                   onClick={() => openCategory(c.slug)}
@@ -257,7 +247,7 @@ export default function BibliotecaHome({
       ) : filteredGuides.length === 0 ? (
         <p className="text-ink-soft">Nenhum guia encontrado.</p>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-4">
           {filteredGuides.map((g) => (
             <GuideCard
               key={g.id}
@@ -272,14 +262,13 @@ export default function BibliotecaHome({
       {/* Regras do acompanhamento */}
       <Link
         href="/biblioteca/regras"
-        className="mt-10 flex items-center gap-4 rounded-2xl border border-black/10 bg-white px-5 py-4 text-ink transition hover:border-green/30"
+        className="focus-ring mt-10 flex items-center justify-between gap-4 border-y border-black/10 px-1 py-4 text-ink transition hover:text-wine"
       >
-        <Icon name="checkCircle" size={22} className="text-green-soft" />
-        <div className="flex-1">
-          <p className="font-serif text-lg text-green">Regras e combinados</p>
-          <p className="text-sm text-ink-soft">Como funciona o nosso acompanhamento</p>
+        <div>
+          <p className="font-serif text-base text-green">Regras e combinados</p>
+          <p className="text-[13px] text-ink-soft">Como funciona o nosso acompanhamento</p>
         </div>
-        <Icon name="arrowRight" size={18} />
+        <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
       </Link>
     </main>
   );

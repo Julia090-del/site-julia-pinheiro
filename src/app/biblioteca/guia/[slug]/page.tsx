@@ -62,16 +62,16 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
   return (
     <>
-      <div className="mx-auto max-w-3xl px-4 py-8">
+      <div className="mx-auto max-w-3xl px-4 py-5 sm:py-8">
         <Link
           href={`/biblioteca?categoria=${encodeURIComponent(guide.category_slug)}`}
-          className="mb-5 inline-flex items-center gap-1.5 text-sm font-bold text-green-soft"
+          className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-green-soft"
         >
           <Icon name="chevronLeft" size={16} />
           Voltar para {category?.name || 'a Área +eStratégia'}
         </Link>
 
-        <div className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft/70">
+        <div className="mb-3 hidden flex-wrap items-center gap-1.5 text-xs text-ink-soft/70 sm:flex">
           <Link href="/biblioteca" className="font-semibold text-ink-soft">
             Início
           </Link>
@@ -90,8 +90,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </p>
           <FavoriteToggleButton guideId={guide.id} initialFavorite={isFavorite} />
         </div>
-        <h1 className="mb-2 font-serif text-2xl text-wine sm:text-3xl">{guide.title}</h1>
-        {guide.subtitle && <p className="mb-6 max-w-[60ch] text-lg text-ink-soft">{guide.subtitle}</p>}
+        <h1 className="mb-2 font-serif text-2xl leading-tight text-wine sm:text-3xl">{guide.title}</h1>
+        {guide.subtitle && <p className="mb-5 max-w-[60ch] text-base leading-relaxed text-ink-soft sm:text-lg">{guide.subtitle}</p>}
 
         {guide.image && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -102,7 +102,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           />
         )}
 
-        {content.intro && <p className="mb-6 max-w-[70ch] text-base text-ink-soft">{content.intro}</p>}
+        {content.intro && <p className="mb-5 max-w-[65ch] text-[15px] leading-relaxed text-ink-soft">{content.intro}</p>}
 
         <div className="mb-8 flex flex-wrap items-center gap-4 border-t border-black/10 pt-5 text-xs text-ink-soft/70">
           <span className="inline-flex items-center gap-1.5">
@@ -117,22 +117,19 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
         <GuideContent content={content} />
 
-        <div className="mt-10 flex gap-3 rounded-xl border border-green/15 bg-green/5 px-5 py-4 text-sm text-green-deep">
-          <Icon name="info" size={20} className="flex-shrink-0 text-green-soft" />
-          <div>
-            {content.disclaimer ||
-              'Este conteúdo é educativo e não substitui uma avaliação individualizada. Ajustes para o seu caso específico devem ser feitos junto à Júlia no acompanhamento.'}
-          </div>
-        </div>
+        <p className="mt-10 border-t border-black/10 pt-4 text-[13px] leading-relaxed text-ink-soft">
+          {content.disclaimer ||
+            'Este conteúdo é educativo e não substitui uma avaliação individualizada. Ajustes para o seu caso específico devem ser feitos junto à Júlia no acompanhamento.'}
+        </p>
       </div>
 
       {related && related.length > 0 && (
         <section className="border-t border-black/5 bg-cream-soft py-10">
           <div className="mx-auto max-w-5xl px-4">
-            <h2 className="mb-5 font-serif text-2xl text-wine">Você também pode gostar</h2>
-            <div className="flex gap-4 overflow-x-auto pb-2">
+            <h2 className="mb-4 font-serif text-lg text-wine sm:text-xl">Você também pode gostar</h2>
+            <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none] sm:gap-4">
               {related.map((g) => (
-                <div key={g.slug} className="w-[220px] flex-shrink-0">
+                <div key={g.slug} className="w-[144px] flex-shrink-0 sm:w-[180px]">
                   <GuideCard guide={g} categoryName={category?.name} />
                 </div>
               ))}

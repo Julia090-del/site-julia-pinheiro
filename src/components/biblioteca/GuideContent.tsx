@@ -2,50 +2,35 @@ import Link from 'next/link';
 import { Icon } from '@/lib/biblioteca/icons';
 import type { GuideContent as GuideContentType, IconItem, MethodStep } from '@/lib/biblioteca/types';
 
-function SectionTitle({ icon, children }: { icon?: string; children: React.ReactNode }) {
+const BODY = 'text-[15px] leading-relaxed text-ink-soft';
+const LABEL = 'text-[10.5px] font-bold uppercase tracking-wider text-ink-soft/70';
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mb-4 flex items-center gap-2.5">
-      <Icon name={icon || 'sparkles'} size={22} className="text-wine" />
-      <h2 className="font-serif text-xl text-green">{children}</h2>
-    </div>
+    <h2 className="mb-3 font-serif text-lg leading-snug text-green after:mt-2 after:block after:h-px after:w-8 after:bg-wine sm:text-xl">
+      {children}
+    </h2>
   );
 }
 
-function InfoRow({ icon, title, text }: IconItem) {
+function InfoRow({ title, text }: IconItem) {
   return (
-    <div className="flex gap-4 py-4">
-      <Icon name={icon || 'checkCircle'} size={19} className="mt-0.5 flex-shrink-0 text-wine" />
-      <div>
-        <h4 className="mb-1 font-sans font-semibold text-ink">{title}</h4>
-        <p className="text-sm text-ink-soft">{text}</p>
-      </div>
-    </div>
-  );
-}
-
-function ConceptRow({ icon, title, text }: IconItem) {
-  return (
-    <div className="flex gap-4 py-4">
-      <Icon name={icon || 'checkCircle'} size={19} className="mt-0.5 flex-shrink-0 text-wine" />
-      <div>
-        <h4 className="mb-1 font-serif text-base text-green">{title}</h4>
-        <p className="text-sm text-ink-soft">{text}</p>
-      </div>
+    <div className="py-3.5">
+      <h4 className="text-[15px] font-semibold leading-snug text-ink">{title}</h4>
+      {text && <p className={`mt-1 max-w-[65ch] ${BODY}`}>{text}</p>}
     </div>
   );
 }
 
 function MethodSteps({ steps }: { steps: MethodStep[] }) {
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border border-black/10 bg-white p-5">
+    <div className="divide-y divide-black/10 border-y border-black/10">
       {steps.map((s, i) => (
-        <div key={i} className="flex items-start gap-4">
-          <span className="w-9 flex-shrink-0 font-serif text-xl leading-tight text-wine">
-            {s.num || String(i + 1)}
-          </span>
+        <div key={i} className="flex items-start gap-3 py-3.5">
+          <span className="w-7 flex-shrink-0 font-serif text-lg leading-snug text-wine">{s.num || String(i + 1)}</span>
           <div>
-            <h4 className="mb-1 font-sans font-semibold text-ink">{s.title}</h4>
-            <p className="text-sm text-ink-soft">{s.text}</p>
+            <h4 className="text-[15px] font-semibold leading-snug text-ink">{s.title}</h4>
+            {s.text && <p className={`mt-1 ${BODY}`}>{s.text}</p>}
           </div>
         </div>
       ))}
@@ -54,43 +39,36 @@ function MethodSteps({ steps }: { steps: MethodStep[] }) {
 }
 
 export default function GuideContent({ content }: { content: GuideContentType }) {
+  const list = 'divide-y divide-black/10 border-y border-black/10';
+  const deck = `mb-4 max-w-[65ch] ${BODY}`;
+
   return (
     <div className="flex flex-col gap-10">
       {content.method && content.method.length > 0 && (
         <div>
-          <SectionTitle icon="sparkles">{content.methodTitle || 'Como usar'}</SectionTitle>
-          {content.methodDeck && (
-            <p className="mb-4 max-w-[60ch] text-ink-soft">{content.methodDeck}</p>
-          )}
+          <SectionTitle>{content.methodTitle || 'Como usar'}</SectionTitle>
+          {content.methodDeck && <p className={deck}>{content.methodDeck}</p>}
           <MethodSteps steps={content.method} />
         </div>
       )}
 
       {content.concepts && content.concepts.length > 0 && (
-        <>
-          <div className="flex flex-col divide-y divide-black/10 rounded-2xl border border-black/10 bg-white px-5 sm:hidden">
-            {content.concepts.map((c, i) => (
-              <ConceptRow key={i} icon={c.icon} title={c.title} text={c.text} />
-            ))}
-          </div>
-          <div className="hidden grid-cols-1 gap-4 sm:grid sm:grid-cols-2">
-            {content.concepts.map((c, i) => (
-              <div key={i} className="rounded-2xl border border-black/10 bg-white p-5">
-                <Icon name={c.icon || 'checkCircle'} size={19} className="mb-2.5 text-wine" />
-                <h4 className="mb-1.5 font-serif text-lg text-green">{c.title}</h4>
-                <p className="text-sm text-ink-soft">{c.text}</p>
-              </div>
-            ))}
-          </div>
-        </>
+        <div className="grid border-t border-black/10 sm:grid-cols-2 sm:gap-x-8">
+          {content.concepts.map((c, i) => (
+            <div key={i} className="border-b border-black/10 py-4">
+              <h4 className="mb-1 font-serif text-base text-green">{c.title}</h4>
+              <p className={BODY}>{c.text}</p>
+            </div>
+          ))}
+        </div>
       )}
 
       {content.labelBlocks && content.labelBlocks.length > 0 && (
         <div>
-          <SectionTitle icon="eye">O que observar no rótulo?</SectionTitle>
-          <div className="flex flex-col divide-y divide-black/10 rounded-2xl border border-black/10 bg-white px-5">
+          <SectionTitle>O que observar no rótulo?</SectionTitle>
+          <div className={list}>
             {content.labelBlocks.map((b, i) => (
-              <InfoRow key={i} icon="checkCircle" title={b.title} text={b.text} />
+              <InfoRow key={i} title={b.title} text={b.text} />
             ))}
           </div>
         </div>
@@ -98,12 +76,12 @@ export default function GuideContent({ content }: { content: GuideContentType })
 
       {content.objectives && content.objectives.length > 0 && (
         <div>
-          <SectionTitle icon="compass">{content.objectivesTitle || 'Ajustando ao seu momento'}</SectionTitle>
-          <div className="flex flex-col divide-y divide-black/10 rounded-2xl border border-black/10 bg-white px-5">
+          <SectionTitle>{content.objectivesTitle || 'Ajustando ao seu momento'}</SectionTitle>
+          <div className={list}>
             {content.objectives.map((o, i) => (
-              <div key={i} className="flex flex-col gap-1 py-4 sm:flex-row sm:gap-4">
+              <div key={i} className="flex flex-col gap-1 py-3.5 sm:flex-row sm:gap-4">
                 <span className="flex-shrink-0 font-serif text-base text-wine sm:w-[190px]">{o.label}</span>
-                <p className="text-sm text-ink-soft">{o.text}</p>
+                <p className={BODY}>{o.text}</p>
               </div>
             ))}
           </div>
@@ -112,52 +90,34 @@ export default function GuideContent({ content }: { content: GuideContentType })
 
       {content.comparisonTables?.map((table, ti) => (
         <div key={ti}>
-          <SectionTitle icon={table.icon || 'layers'}>{table.title}</SectionTitle>
-          {table.intro && <p className="mb-4 max-w-[65ch] text-ink-soft">{table.intro}</p>}
-          {/* No celular, cada linha vira um cartão: nada de arrastar para o lado */}
-          <div className="space-y-3 sm:hidden">
+          <SectionTitle>{table.title}</SectionTitle>
+          {table.intro && <p className={deck}>{table.intro}</p>}
+
+          {/* No celular, cada linha vira um bloco: nada de arrastar para o lado */}
+          <div className={`sm:hidden ${list}`}>
             {table.rows.map((row, i) => (
-              <div
-                key={i}
-                className={`rounded-2xl border border-black/10 p-4 ${i === table.pickIndex ? 'bg-wine/5' : 'bg-white'}`}
-              >
-                <p className="font-serif text-base text-ink">{row.name}</p>
+              <div key={i} className={`py-3.5 ${i === table.pickIndex ? '-mx-3 rounded-lg bg-wine/5 px-3' : ''}`}>
+                <p className="font-serif text-base leading-snug text-ink">{row.name}</p>
                 {row.brand && <p className="text-xs text-ink-soft/70">{row.brand}</p>}
-                <dl className="mt-2 space-y-2 text-sm">
+                <dl className="mt-1.5 grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] gap-x-3 gap-y-1">
                   {row.cells.map((c, ci) => (
-                    <div key={ci}>
-                      <dt className="text-[10.5px] font-bold uppercase tracking-wide text-ink-soft/70">
-                        {table.columns[ci]}
-                      </dt>
-                      <dd className="text-ink-soft">{c}</dd>
+                    <div key={ci} className="contents">
+                      <dt className={`pt-1 ${LABEL}`}>{table.columns[ci]}</dt>
+                      <dd className="text-sm leading-relaxed text-ink-soft">{c}</dd>
                     </div>
                   ))}
                 </dl>
               </div>
             ))}
-            {table.sourceNote && <p className="px-1 text-xs text-ink-soft/70">{table.sourceNote}</p>}
           </div>
-          <div
-            className="hidden overflow-x-auto sm:block rounded-2xl border border-black/10 bg-white"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, white 30%, rgba(255,255,255,0)), linear-gradient(to left, white 30%, rgba(255,255,255,0)), linear-gradient(to right, rgba(28,34,29,0.14), rgba(255,255,255,0)), linear-gradient(to left, rgba(28,34,29,0.14), rgba(255,255,255,0))',
-              backgroundRepeat: 'no-repeat',
-              backgroundColor: 'white',
-              backgroundSize: '24px 100%, 24px 100%, 10px 100%, 10px 100%',
-              backgroundPosition: '0 0, 100% 0, 0 0, 100% 0',
-              backgroundAttachment: 'local, local, scroll, scroll',
-            }}
-          >
+
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[480px] border-collapse text-sm">
               <thead>
-                <tr className="bg-cream-soft">
+                <tr className="border-b border-green/30">
                   <th />
                   {table.columns.map((c, i) => (
-                    <th
-                      key={i}
-                      className="border-b border-black/10 px-4 py-3 text-left text-[10.5px] font-bold uppercase tracking-wide text-ink-soft/70"
-                    >
+                    <th key={i} className={`px-3 pb-2 text-left ${LABEL}`}>
                       {c}
                     </th>
                   ))}
@@ -165,13 +125,13 @@ export default function GuideContent({ content }: { content: GuideContentType })
               </thead>
               <tbody>
                 {table.rows.map((row, i) => (
-                  <tr key={i} className={i === table.pickIndex ? 'bg-wine/5' : ''}>
-                    <td className="border-b border-black/10 px-4 py-3 font-serif text-ink">
+                  <tr key={i} className={`border-b border-black/10 ${i === table.pickIndex ? 'bg-wine/5' : ''}`}>
+                    <td className="px-3 py-3 align-top font-serif text-ink">
                       {row.name}
                       {row.brand && <div className="text-xs text-ink-soft/70">{row.brand}</div>}
                     </td>
                     {row.cells.map((c, ci) => (
-                      <td key={ci} className="border-b border-black/10 px-4 py-3 align-top text-ink-soft">
+                      <td key={ci} className="px-3 py-3 align-top text-ink-soft">
                         {c}
                       </td>
                     ))}
@@ -179,41 +139,38 @@ export default function GuideContent({ content }: { content: GuideContentType })
                 ))}
               </tbody>
             </table>
-            {table.sourceNote && (
-              <div className="border-t border-dashed border-black/10 px-4 py-2.5 text-xs text-ink-soft/70">
-                {table.sourceNote}
-              </div>
-            )}
           </div>
+
+          {table.sourceNote && <p className="mt-2 text-xs leading-relaxed text-ink-soft/70">{table.sourceNote}</p>}
           {table.tip && (
-            <div className="mt-4 rounded-xl bg-wine/10 px-4 py-3 text-sm text-ink">
+            <p className={`mt-4 border-l-2 border-wine pl-3 ${BODY}`}>
               <strong className="text-wine">{table.tip.label} —</strong> {table.tip.text}
-            </div>
+            </p>
           )}
         </div>
       ))}
 
       {content.noteSections?.map((group, gi) => (
         <div key={gi}>
-          <SectionTitle icon={group.icon || 'sparkles'}>{group.title}</SectionTitle>
-          {group.deck && <p className="mb-4 max-w-[60ch] text-ink-soft">{group.deck}</p>}
+          <SectionTitle>{group.title}</SectionTitle>
+          {group.deck && <p className={deck}>{group.deck}</p>}
           {group.items.length > 0 &&
             (group.layout === 'method' ? (
               <MethodSteps steps={group.items} />
             ) : (
-              <div className="flex flex-col divide-y divide-black/10 rounded-2xl border border-black/10 bg-white px-5">
+              <div className={list}>
                 {group.items.map((b, i) => (
-                  <InfoRow key={i} icon={b.icon || 'checkCircle'} title={b.title} text={b.text} />
+                  <InfoRow key={i} title={b.title} text={b.text} />
                 ))}
               </div>
             ))}
           {group.link && (
             <Link
               href={group.link.href}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white px-5 py-4 text-sm font-semibold text-wine transition hover:bg-wine/5"
+              className="focus-ring mt-1 inline-flex items-center gap-2 py-3 text-sm font-semibold text-wine hover:underline"
             >
               {group.link.label}
-              <Icon name="arrowRight" size={18} className="flex-shrink-0" />
+              <Icon name="arrowRight" size={16} className="flex-shrink-0" />
             </Link>
           )}
         </div>

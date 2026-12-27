@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { signOut } from './actions';
-import { Icon } from '@/lib/biblioteca/icons';
 import RegisterServiceWorker from '@/components/biblioteca/RegisterServiceWorker';
 import BottomNav from '@/components/biblioteca/BottomNav';
 import { canSeeRecipes } from '@/lib/receitas/access';
@@ -58,15 +57,14 @@ export default async function BibliotecaLayout({ children }: { children: React.R
             >
               Área +eStratégia
             </Link>
-            <nav className="flex items-center gap-3 text-sm font-semibold text-ink-soft sm:gap-4">
+            <nav className="hidden items-center gap-4 text-sm font-semibold text-ink-soft sm:flex">
               {showRecipes && (
                 <Link
                   href="/biblioteca/receitas"
                   aria-label="Receitas"
                   className="flex items-center whitespace-nowrap hover:text-wine"
                 >
-                  <Icon name="chefHat" size={18} className="sm:hidden" />
-                  <span className="hidden sm:inline">Receitas</span>
+                  Receitas
                 </Link>
               )}
               <Link
@@ -74,8 +72,7 @@ export default async function BibliotecaLayout({ children }: { children: React.R
                 aria-label="Análise de Refeição"
                 className="flex items-center whitespace-nowrap hover:text-wine"
               >
-                <Icon name="camera" size={18} className="sm:hidden" />
-                <span className="hidden sm:inline">Análise de Refeição</span>
+                Análise de Refeição
               </Link>
               {role === 'admin' && (
                 <Link href="/biblioteca/admin" className="whitespace-nowrap hover:text-wine">
