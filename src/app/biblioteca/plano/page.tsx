@@ -113,13 +113,30 @@ export default async function PlanoPage() {
                   {fotos
                     ?.filter((f) => f.meal === r.nome)
                     .map((f) => (
-                      <FotoEnviada key={f.id} id={f.id} url={links.get(f.path)} hora={horaBR(f.created_at)} />
+                      <p key={f.id} className="mt-2 text-sm font-semibold text-green">
+                        Foto enviada hoje às {horaBR(f.created_at)}
+                      </p>
                     ))}
-                  <EnviarFoto refeicao={r.nome} />
                 </>
               )}
             </section>
           ))}
+
+          {!semFotos && (
+            <section className="mt-2 border-t border-wine/30 pt-5 [&:not(:last-child)]:mb-8">
+              <h2 className="font-serif text-lg text-green">Foto da refeição</h2>
+              <EnviarFoto refeicoes={[...new Set(plano.refeicoes.map((r) => r.nome))]} />
+              {fotos?.map((f) => (
+                <FotoEnviada
+                  key={f.id}
+                  id={f.id}
+                  refeicao={f.meal}
+                  url={links.get(f.path)}
+                  hora={horaBR(f.created_at)}
+                />
+              ))}
+            </section>
+          )}
 
           {plano.orientacoes && (
             <section className="border-t border-black/10 pt-5">

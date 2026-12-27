@@ -3,7 +3,9 @@
 import { useState, useTransition } from 'react';
 import { deleteMealPhotoAction } from './actions';
 
-export default function FotoEnviada({ id, url, hora }: { id: string; url?: string; hora: string }) {
+type Props = { id: string; refeicao: string; url?: string; hora: string };
+
+export default function FotoEnviada({ id, refeicao, url, hora }: Props) {
   const [confirmando, setConfirmando] = useState(false);
   const [erro, setErro] = useState('');
   const [apagando, startTransition] = useTransition();
@@ -26,10 +28,12 @@ export default function FotoEnviada({ id, url, hora }: { id: string; url?: strin
     <div className="mt-3 flex items-center gap-3">
       {url && (
         // eslint-disable-next-line @next/next/no-img-element -- link temporário e privado
-        <img src={url} alt={`Foto enviada às ${hora}`} className="h-16 w-16 flex-shrink-0 rounded-xl object-cover" />
+        <img src={url} alt={`${refeicao}, enviada às ${hora}`} className="h-16 w-16 flex-shrink-0 rounded-xl object-cover" />
       )}
       <div>
-        <p className="text-sm font-semibold text-green">Foto enviada hoje às {hora}</p>
+        <p className="text-sm font-semibold text-green">
+          {refeicao} · {hora}
+        </p>
         {confirmando ? (
           <div className="flex flex-wrap items-center gap-x-4">
             <span className="text-sm text-ink">Apagar esta foto?</span>

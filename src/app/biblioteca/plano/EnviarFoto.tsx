@@ -7,7 +7,8 @@ import { sendMealPhotoAction } from './actions';
 const BOTAO =
   'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-green px-5 text-sm font-semibold focus-within:outline focus-within:outline-2';
 
-export default function EnviarFoto({ refeicao }: { refeicao: string }) {
+export default function EnviarFoto({ refeicoes }: { refeicoes: string[] }) {
+  const [refeicao, setRefeicao] = useState(refeicoes.length === 1 ? refeicoes[0] : '');
   const [foto, setFoto] = useState<{ arquivo: File; url: string } | null>(null);
   const [comentario, setComentario] = useState('');
   const [erro, setErro] = useState('');
@@ -31,6 +32,7 @@ export default function EnviarFoto({ refeicao }: { refeicao: string }) {
 
   function enviar() {
     if (!foto) return;
+    if (!refeicao) return setErro('Escolha de qual refeição é a foto.');
     setErro('');
     startTransition(async () => {
       try {
@@ -42,6 +44,7 @@ export default function EnviarFoto({ refeicao }: { refeicao: string }) {
         if (r.error) return setErro(r.error);
         setFoto(null);
         setComentario('');
+        setRefeicao(refeicoes.length === 1 ? refeicoes[0] : '');
       } catch {
         setErro('Não foi possível enviar a foto agora. Tente de novo.');
       }
@@ -53,9 +56,25 @@ export default function EnviarFoto({ refeicao }: { refeicao: string }) {
       {foto ? (
         <div className="rounded-2xl border border-black/10 bg-white p-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- prévia local, ainda não enviada */}
-          <img src={foto.url} alt={`Foto escolhida para ${refeicao}`} className="max-h-80 w-full rounded-xl object-contain" />
+          <img src={foto.url} alt="Foto escolhida" className="max-h-80 w-full rounded-xl object-contain" />
+          <select
+            aria-label="Refeição da foto"
+            value={refeicao}
+            onChange={(e) => {
+              setRefeicao(e.target.value);
+              setErro('');
+            }}
+            className="focus-ring mt-3 w-full rounded-lg border border-black/10 bg-white px-3 py-2.5 text-base sm:text-sm"
+          >
+            <option value="" disabled>
+              Qual refeição?
+            </option>
+            {refeicoes.map((nome) => (
+              <option key={nome}>{nome}</option>
+            ))}
+          </select>
           <input
-            aria-label={`Comentário sobre ${refeicao} (opcional)`}
+            aria-label="Comentário sobre a foto (opcional)"
             placeholder="Comentário (opcional)"
             maxLength={300}
             value={comentario}
