@@ -114,8 +114,31 @@ export default function GuideContent({ content }: { content: GuideContentType })
         <div key={ti}>
           <SectionTitle icon={table.icon || 'layers'}>{table.title}</SectionTitle>
           {table.intro && <p className="mb-4 max-w-[65ch] text-ink-soft">{table.intro}</p>}
+          {/* No celular, cada linha vira um cartão: nada de arrastar para o lado */}
+          <div className="space-y-3 sm:hidden">
+            {table.rows.map((row, i) => (
+              <div
+                key={i}
+                className={`rounded-2xl border border-black/10 p-4 ${i === table.pickIndex ? 'bg-wine/5' : 'bg-white'}`}
+              >
+                <p className="font-serif text-base text-ink">{row.name}</p>
+                {row.brand && <p className="text-xs text-ink-soft/70">{row.brand}</p>}
+                <dl className="mt-2 space-y-2 text-sm">
+                  {row.cells.map((c, ci) => (
+                    <div key={ci}>
+                      <dt className="text-[10.5px] font-bold uppercase tracking-wide text-ink-soft/70">
+                        {table.columns[ci]}
+                      </dt>
+                      <dd className="text-ink-soft">{c}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+            {table.sourceNote && <p className="px-1 text-xs text-ink-soft/70">{table.sourceNote}</p>}
+          </div>
           <div
-            className="overflow-x-auto rounded-2xl border border-black/10 bg-white"
+            className="hidden overflow-x-auto sm:block rounded-2xl border border-black/10 bg-white"
             style={{
               backgroundImage:
                 'linear-gradient(to right, white 30%, rgba(255,255,255,0)), linear-gradient(to left, white 30%, rgba(255,255,255,0)), linear-gradient(to right, rgba(28,34,29,0.14), rgba(255,255,255,0)), linear-gradient(to left, rgba(28,34,29,0.14), rgba(255,255,255,0))',

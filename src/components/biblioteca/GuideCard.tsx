@@ -42,7 +42,7 @@ export default function GuideCard({
   return (
     <Link
       href={`/biblioteca/guia/${guide.slug}`}
-      className="group relative flex-shrink-0 overflow-hidden rounded-2xl border border-black/10 bg-white transition hover:-translate-y-1 hover:shadow-md"
+      className="group relative w-full flex-shrink-0 overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm shadow-green/10 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-green/15 active:scale-[0.98]"
     >
       <div className="relative aspect-[4/5] bg-wine/10">
         {guide.image && (
@@ -50,10 +50,11 @@ export default function GuideCard({
           <img
             src={guide.image}
             alt=""
-            className="h-full w-full object-cover transition group-hover:scale-105"
+            className="h-full w-full object-cover sepia-[.18] saturate-[.9] transition duration-500 group-hover:scale-105"
           />
         )}
-        <div className="absolute left-2.5 top-2.5 flex gap-1.5">
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-green-deep/25 to-transparent" />
+        <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5">
           {guide.is_new && (
             <span className="rounded-full bg-wine px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-cream">
               Novo

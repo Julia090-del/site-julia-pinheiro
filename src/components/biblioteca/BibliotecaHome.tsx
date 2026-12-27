@@ -52,14 +52,12 @@ export default function BibliotecaHome({
     [guides, favoriteSet]
   );
 
-  const recentUpdates = useMemo(
-    () =>
-      [...guides]
-        .filter((g) => g.updated_at)
-        .sort((a, b) => (b.updated_at! > a.updated_at! ? 1 : -1))
-        .slice(0, 6),
-    [guides]
-  );
+  const highlights = useMemo(() => {
+    const recent = guides
+      .filter((g) => g.updated_at)
+      .sort((a, b) => (b.updated_at! > a.updated_at! ? 1 : -1));
+    return [...new Set([...guides.filter((g) => g.is_featured), ...recent])].slice(0, 8);
+  }, [guides]);
 
   const filteredGuides = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -71,22 +69,50 @@ export default function BibliotecaHome({
     });
   }, [guides, categoria, search]);
 
+  const browsing = !search && !categoria;
+
+  function openCategory(slug: string) {
+    setCategoria(slug);
+    document.getElementById('categorias')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function renderRow(list: Guide[]) {
+    return (
+      <div className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 pt-1">
+        {list.map((g) => (
+          <div key={g.id} className="flex w-[160px] flex-shrink-0 snap-start sm:w-[190px]">
+            <GuideCard
+              guide={g}
+              categoryName={categoryNameBySlug.get(g.category_slug)}
+              isFavorite={favoriteSet.has(g.id)}
+            />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <main id="conteudos" className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
-      {/* Saudação */}
-      <p className="mb-1 font-serif text-sm italic text-wine">Área +eStratégia</p>
-      <h1 className="mb-1.5 font-serif text-2xl text-green sm:text-3xl">
-        Olá{firstName ? `, ${firstName}` : ''}!
-      </h1>
-      <p className="mb-7 text-ink-soft">
-        Estratégias para transformar sua alimentação no dia a dia.
-      </p>
+      {/* Boas-vindas */}
+      <div className="mb-8 rounded-3xl bg-green px-5 py-5 text-cream sm:mb-12 shadow-lg shadow-green/20 sm:px-10 sm:py-10">
+        <p className="mb-1 font-serif text-sm italic text-cream/70">Área +eStratégia</p>
+        <h1 className="mb-2 font-serif text-2xl sm:mb-4 sm:text-4xl">
+          Olá{firstName ? `, ${firstName}` : ''}!
+        </h1>
+        <span aria-hidden className="mb-3 block h-0.5 w-12 rounded-full bg-wine" />
+        <p className="max-w-[46ch] font-serif text-base leading-snug sm:text-xl">
+          Você não precisa ser perfeito(a). Mas precisa ser presente e comprometido com sua mudança.
+          Estou com você pra isso!
+        </p>
+        <p className="mt-3 text-sm text-cream/70">Júlia Pinheiro, sua nutricionista</p>
+      </div>
 
       {/* Acesso rápido */}
       <p className="mb-3 text-xs font-bold uppercase tracking-wide text-ink-soft/70">
         O que você precisa hoje?
       </p>
-      <div className="mb-8 -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
+      <div className="mb-12 -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
         {QUICK_SHORTCUTS.map((s) => (
           <Link
             key={s.slug}
@@ -100,7 +126,7 @@ export default function BibliotecaHome({
       </div>
 
       {/* Análise de refeição + plano alimentar */}
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row">
+      <div className="mb-12 flex flex-col gap-4 sm:flex-row">
         <Link
           href="/biblioteca/analise-alimentar"
           className="flex flex-1 items-center gap-4 rounded-2xl border border-wine/15 bg-wine px-5 py-4 text-cream transition hover:bg-wine-deep"
@@ -127,7 +153,7 @@ export default function BibliotecaHome({
       </div>
 
       {/* Busca */}
-      <div className="mb-9">
+      <div className="mb-12">
         <div className="relative">
           <Icon
             name="search"
@@ -146,60 +172,30 @@ export default function BibliotecaHome({
 
       {/* Continue de onde parou */}
       {recentGuides.length > 0 && !search && (
-        <section className="mb-9">
-          <h2 className="mb-3 font-serif text-lg text-green">Continue de onde parou</h2>
-          <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-1">
-            {recentGuides.map((g) => (
-              <div key={g.id} className="w-[150px] flex-shrink-0 sm:w-[170px]">
-                <GuideCard
-                  guide={g}
-                  categoryName={categoryNameBySlug.get(g.category_slug)}
-                  isFavorite={favoriteSet.has(g.id)}
-                />
-              </div>
-            ))}
-          </div>
+        <section className="mb-12">
+          <h2 className="mb-4 font-serif text-xl text-green after:mt-2 after:block after:h-0.5 after:w-10 after:rounded-full after:bg-wine sm:text-2xl">Continue de onde parou</h2>
+          {renderRow(recentGuides)}
         </section>
       )}
 
       {/* Favoritos */}
       {favoriteGuides.length > 0 && !search && (
-        <section id="favoritos" className="mb-9 scroll-mt-20">
-          <h2 className="mb-3 flex items-center gap-2 font-serif text-lg text-green">
-            <Icon name="heart" size={17} className="text-wine" />
-            Meus favoritos
-          </h2>
-          <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-1">
-            {favoriteGuides.map((g) => (
-              <div key={g.id} className="w-[150px] flex-shrink-0 sm:w-[170px]">
-                <GuideCard guide={g} categoryName={categoryNameBySlug.get(g.category_slug)} isFavorite />
-              </div>
-            ))}
-          </div>
+        <section id="favoritos" className="mb-12 scroll-mt-20">
+          <h2 className="mb-4 font-serif text-xl text-green after:mt-2 after:block after:h-0.5 after:w-10 after:rounded-full after:bg-wine sm:text-2xl">Meus favoritos</h2>
+          {renderRow(favoriteGuides)}
         </section>
       )}
 
-      {/* Novidades */}
-      {!search && !categoria && (
-        <section className="mb-9">
-          <h2 className="mb-3 font-serif text-lg text-green">Novidades</h2>
-          <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-1">
-            {recentUpdates.map((g) => (
-              <div key={g.id} className="w-[150px] flex-shrink-0 sm:w-[170px]">
-                <GuideCard
-                  guide={g}
-                  categoryName={categoryNameBySlug.get(g.category_slug)}
-                  isFavorite={favoriteSet.has(g.id)}
-                />
-              </div>
-            ))}
-          </div>
+      {/* Destaques */}
+      {browsing && (
+        <section className="mb-12">
+          <h2 className="mb-4 font-serif text-xl text-green after:mt-2 after:block after:h-0.5 after:w-10 after:rounded-full after:bg-wine sm:text-2xl">Destaques</h2>
+          {renderRow(highlights)}
         </section>
       )}
 
       {/* Categorias */}
-      {(
-        <div className="mb-6 flex flex-wrap gap-2">
+      <div id="categorias" className="mb-8 flex scroll-mt-20 flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setCategoria('')}
@@ -235,14 +231,33 @@ export default function BibliotecaHome({
               Receitas saudáveis
             </Link>
           )}
-        </div>
-      )}
+      </div>
 
-      {/* Grid principal */}
-      {filteredGuides.length === 0 ? (
+      {/* Guias: por categoria na tela inicial, em grade ao filtrar ou buscar */}
+      {browsing ? (
+        categories.map((c) => {
+          const list = guides.filter((g) => g.category_slug === c.slug);
+          if (list.length === 0) return null;
+          return (
+            <section key={c.slug} className="mb-12">
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="mb-4 font-serif text-xl text-green after:mt-2 after:block after:h-0.5 after:w-10 after:rounded-full after:bg-wine sm:text-2xl">{c.name}</h2>
+                <button
+                  type="button"
+                  onClick={() => openCategory(c.slug)}
+                  className="focus-ring mt-1 flex-shrink-0 rounded-full text-sm font-semibold text-wine hover:underline"
+                >
+                  Ver todos ({list.length})
+                </button>
+              </div>
+              {renderRow(list)}
+            </section>
+          );
+        })
+      ) : filteredGuides.length === 0 ? (
         <p className="text-ink-soft">Nenhum guia encontrado.</p>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
           {filteredGuides.map((g) => (
             <GuideCard
               key={g.id}
@@ -253,6 +268,19 @@ export default function BibliotecaHome({
           ))}
         </div>
       )}
+
+      {/* Regras do acompanhamento */}
+      <Link
+        href="/biblioteca/regras"
+        className="mt-10 flex items-center gap-4 rounded-2xl border border-black/10 bg-white px-5 py-4 text-ink transition hover:border-green/30"
+      >
+        <Icon name="checkCircle" size={22} className="text-green-soft" />
+        <div className="flex-1">
+          <p className="font-serif text-lg text-green">Regras e combinados</p>
+          <p className="text-sm text-ink-soft">Como funciona o nosso acompanhamento</p>
+        </div>
+        <Icon name="arrowRight" size={18} />
+      </Link>
     </main>
   );
 }
