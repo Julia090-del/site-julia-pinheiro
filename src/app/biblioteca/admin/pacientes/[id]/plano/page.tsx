@@ -4,6 +4,9 @@ import { createClient } from '@/lib/supabase/server';
 import type { Plano } from '@/lib/plano';
 import EditorPlano from './EditorPlano';
 
+// A leitura do PDF pela IA pode demorar mais que o padrão.
+export const maxDuration = 60;
+
 // O acesso é restrito pelo layout de /biblioteca/admin.
 export default async function PlanoDaPacientePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -121,6 +121,18 @@ export default function BibliotecaHome({
 
       {/* Análise de refeição + plano alimentar */}
       <div className="mb-8 flex flex-col gap-1 sm:flex-row sm:items-stretch sm:gap-6">
+        <div className="flex flex-1 flex-col gap-3">
+        <Link
+          href="/biblioteca/plano"
+          className="focus-ring flex flex-1 items-center gap-4 rounded-2xl bg-green px-5 py-4 text-cream transition hover:opacity-90"
+        >
+          <Icon name="bookOpen" size={22} />
+          <div className="flex-1">
+            <p className="font-serif text-base sm:text-lg">Meu plano alimentar</p>
+            <p className="text-[13px] text-cream/80">Suas refeições e quantidades</p>
+          </div>
+          <Icon name="arrowRight" size={18} />
+        </Link>
         <Link
           href="/biblioteca/analise-alimentar"
           className="flex flex-1 items-center gap-4 rounded-2xl bg-wine px-5 py-4 text-cream transition hover:bg-wine-deep"
@@ -132,6 +144,7 @@ export default function BibliotecaHome({
           </div>
           <Icon name="arrowRight" size={18} />
         </Link>
+        </div>
         <div className="flex flex-col sm:w-72 sm:justify-center">
           <p className="px-1 pt-2 font-serif text-lg text-green">Ferramentas</p>
           <Link
@@ -151,16 +164,6 @@ export default function BibliotecaHome({
             <span>
               <span className="block">Peso cru e cozido</span>
               <span className="block text-xs font-normal text-ink-soft">Quanto pesar antes de preparar</span>
-            </span>
-            <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
-          </Link>
-          <Link
-            href="/biblioteca/plano"
-            className="focus-ring flex items-center justify-between gap-3 border-b border-black/10 px-1 py-4 text-sm font-semibold text-ink transition hover:text-wine"
-          >
-            <span>
-              <span className="block">Meu plano alimentar</span>
-              <span className="block text-xs font-normal text-ink-soft">Refeições e quantidades</span>
             </span>
             <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
           </Link>

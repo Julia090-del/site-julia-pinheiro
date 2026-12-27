@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/server';
 import { Icon } from '@/lib/biblioteca/icons';
 import { GRUPOS } from '@/lib/biblioteca/substituicoes';
 import type { Plano } from '@/lib/plano';
+import { horaBR, inicioDeHoje } from '@/lib/fotos';
+import EnviarFoto from './EnviarFoto';
 
 export const metadata: Metadata = { title: 'Meu plano alimentar' };
 
@@ -25,6 +27,14 @@ export default async function PlanoPage() {
     .eq('released', true)
     .maybeSingle();
   const plano = (data?.data as Plano) ?? null;
+
+  // Se a tabela de fotos ainda não existir, o botão de foto não aparece.
+  const { data: fotos, error: semFotos } = await supabase
+    .from('meal_photos')
+    .select('meal, created_at')
+    .eq('patient_id', user.id)
+    .gte('created_at', inicioDeHoje())
+    .order('created_at');
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-5 sm:py-8">
@@ -86,6 +96,18 @@ export default async function PlanoPage() {
                 <p className="mt-2 whitespace-pre-line border-l-2 border-wine pl-3 text-sm text-ink-soft">
                   {r.observacao}
                 </p>
+              )}
+              {!semFotos && (
+                <>
+                  {fotos
+                    ?.filter((f) => f.meal === r.nome)
+                    .map((f) => (
+                      <p key={f.created_at} className="mt-2 text-sm font-semibold text-green">
+                        Foto enviada hoje às {horaBR(f.created_at)}
+                      </p>
+                    ))}
+                  <EnviarFoto refeicao={r.nome} />
+                </>
               )}
             </section>
           ))}

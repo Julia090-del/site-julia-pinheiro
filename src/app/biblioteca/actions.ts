@@ -5,6 +5,8 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { limparPlano } from '@/lib/plano';
+import { lerPlanoDoPdf } from '@/lib/plano-pdf';
+import { BUCKET_FOTOS } from '@/lib/fotos';
 
 export async function signOut() {
   const supabase = await createClient();
@@ -105,6 +107,15 @@ export async function deletePatientAction(patientId: string) {
   // Nunca apaga uma conta admin por aqui.
   if (profile?.role !== 'patient') return { error: 'Só é possível apagar acessos de pacientes.' };
 
+  // Os arquivos das fotos não saem em cascata: apaga antes. (Se o espaço não existir, a lista vem vazia.)
+  const fotos = admin.storage.from(BUCKET_FOTOS);
+  for (;;) {
+    const { data: files } = await fotos.list(patientId, { limit: 100 });
+    if (!files?.length) break;
+    const { error: removeError } = await fotos.remove(files.map((f) => `${patientId}/${f.name}`));
+    if (removeError) return { error: 'Não foi possível apagar as fotos. Tente de novo.' };
+  }
+
   // Perfil, favoritos, guias vistos, uso e análises saem junto (on delete cascade no banco).
   const { error } = await admin.auth.admin.deleteUser(patientId);
   if (error) return { error: 'Não foi possível apagar o acesso agora. Tente de novo.' };
@@ -164,4 +175,21 @@ export async function savePlanAction(patientId: string, plan: unknown, released:
   revalidatePath('/biblioteca/plano');
   revalidatePath(`/biblioteca/admin/pacientes/${patientId}/plano`);
   return { ok: true };
+}
+
+// Lê o PDF e devolve o plano para a tela. Não grava nada: a nutricionista confere e salva.
+export async function readPlanPdfAction(form: FormData) {
+  await requireAdmin();
+  const file = form.get('pdf');
+  if (!(file instanceof File) || file.type !== 'application/pdf') return { error: 'Escolha um arquivo PDF.' };
+  if (file.size > 3 * 1024 * 1024) return { error: 'O PDF tem mais de 3 MB. Exporte uma versão menor.' };
+
+  try {
+    const plan = await lerPlanoDoPdf(Buffer.from(await file.arrayBuffer()).toString('base64'));
+    if (plan.refeicoes.length === 0) return { error: 'Não encontrei refeições nesse PDF.' };
+    return { plan };
+  } catch (e) {
+    console.error('readPlanPdfAction error', e);
+    return { error: 'Não consegui ler o PDF agora. Tente de novo em instantes.' };
+  }
 }

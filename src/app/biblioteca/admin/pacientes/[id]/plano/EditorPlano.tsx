@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { savePlanAction } from '../../../../actions';
+import { readPlanPdfAction, savePlanAction } from '../../../../actions';
 import { GRUPOS } from '@/lib/biblioteca/substituicoes';
 import type { Plano } from '@/lib/plano';
 
@@ -42,6 +42,27 @@ export default function EditorPlano({
   const [visivel, setVisivel] = useState(liberado);
   const [aviso, setAviso] = useState<{ erro: boolean; texto: string } | null>(null);
   const [salvando, startTransition] = useTransition();
+
+  const [lendo, startLeitura] = useTransition();
+
+  // Preenche a tela com o que a IA leu. Nada é salvo até a nutricionista conferir e salvar.
+  function lerPdf(e: React.ChangeEvent<HTMLInputElement>) {
+    const arquivo = e.target.files?.[0];
+    e.target.value = '';
+    if (!arquivo) return;
+    const preenchido = blocos.some((b) => b.observacao || b.itens.some((l) => l.alimento));
+    if (preenchido && !window.confirm('Substituir o que está na tela pelo conteúdo do PDF?')) return;
+    setAviso(null);
+    const form = new FormData();
+    form.set('pdf', arquivo);
+    startLeitura(async () => {
+      const r = await readPlanPdfAction(form);
+      if (!r.plan) return setAviso({ erro: true, texto: r.error });
+      setBlocos(inicial(r.plan));
+      setOrientacoes(r.plan.orientacoes);
+      setAviso({ erro: false, texto: 'PDF lido. Confira cada quantidade antes de liberar; ainda não foi salvo.' });
+    });
+  }
 
   const mudarBloco = (id: number, dados: Partial<Bloco>) => {
     setAviso(null);
@@ -87,6 +108,20 @@ export default function EditorPlano({
       <p className="mb-5 text-sm text-ink-soft">
         Situação: <strong className="text-ink">{visivel ? 'liberado para a paciente' : 'não liberado'}</strong>
       </p>
+
+      <div className="mb-5 rounded-2xl border border-black/10 bg-white p-4">
+        <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-wine px-5 text-sm font-semibold text-cream focus-within:outline focus-within:outline-2">
+          {lendo ? 'Lendo o PDF...' : 'Enviar PDF do Nutrio'}
+          <input type="file" accept="application/pdf" className="sr-only" disabled={lendo || salvando} onChange={lerPdf} />
+        </label>
+        <p className="mt-2 text-xs text-ink-soft">
+          A inteligência artificial preenche as refeições para você conferir. O arquivo é enviado à Anthropic para
+          leitura e não fica guardado no site.
+        </p>
+        <p aria-live="polite" className={`mt-2 text-sm ${aviso?.erro ? 'text-wine' : 'text-green'}`}>
+          {aviso?.texto}
+        </p>
+      </div>
 
       <div className="flex flex-col gap-4">
         {blocos.map((b) => (
@@ -201,7 +236,7 @@ export default function EditorPlano({
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <button
           type="button"
-          disabled={salvando}
+          disabled={salvando || lendo}
           onClick={() => salvar(true)}
           className="focus-ring min-h-12 rounded-full bg-green px-6 text-sm font-semibold text-cream disabled:opacity-60"
         >
@@ -209,7 +244,7 @@ export default function EditorPlano({
         </button>
         <button
           type="button"
-          disabled={salvando}
+          disabled={salvando || lendo}
           onClick={() => salvar(false)}
           className="focus-ring min-h-12 rounded-full border border-black/15 px-6 text-sm font-semibold text-ink-soft disabled:opacity-60"
         >

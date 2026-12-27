@@ -76,6 +76,12 @@ export default async function PacienteHistoricoPage({ params }: { params: Promis
       >
         Plano alimentar
       </Link>
+      <Link
+        href={`/biblioteca/admin/pacientes/${patient.id}/fotos`}
+        className="focus-ring mb-6 ml-2 inline-flex min-h-11 items-center rounded-full border border-green px-5 text-sm font-semibold text-green"
+      >
+        Fotos das refeições
+      </Link>
 
       {patientEmail && (
         <div className="mb-6">
