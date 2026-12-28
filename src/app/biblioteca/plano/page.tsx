@@ -79,6 +79,13 @@ export default async function PlanoPage() {
             Atualizado em {new Date(data!.updated_at).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
           </p>
 
+          <Link
+            href="/biblioteca/lista-de-compras"
+            className="focus-ring mb-5 inline-flex min-h-11 items-center text-sm font-semibold text-wine underline"
+          >
+            Ver lista de compras
+          </Link>
+
           {plano.refeicoes.map((r, n) => (
             <section key={n} className="mb-8">
               <h2 className="flex items-baseline justify-between gap-3 border-b border-wine/30 pb-2 font-serif text-lg text-green">

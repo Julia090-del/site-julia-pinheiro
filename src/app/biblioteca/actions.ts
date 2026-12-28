@@ -7,6 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { limparPlano } from '@/lib/plano';
 import { lerPlanoDoPdf } from '@/lib/plano-pdf';
 import { BUCKET_FOTOS } from '@/lib/fotos';
+import { BUCKET_LISTA, caminhoLista } from '@/lib/lista';
 
 export async function signOut() {
   const supabase = await createClient();
@@ -116,6 +117,8 @@ export async function deletePatientAction(patientId: string) {
     if (removeError) return { error: 'Não foi possível apagar as fotos. Tente de novo.' };
   }
 
+  await admin.storage.from(BUCKET_LISTA).remove([caminhoLista(patientId)]);
+
   // Perfil, favoritos, guias vistos, uso e análises saem junto (on delete cascade no banco).
   const { error } = await admin.auth.admin.deleteUser(patientId);
   if (error) return { error: 'Não foi possível apagar o acesso agora. Tente de novo.' };
@@ -192,4 +195,46 @@ export async function readPlanPdfAction(form: FormData) {
     console.error('readPlanPdfAction error', e);
     return { error: 'Não consegui ler o PDF agora. Tente de novo em instantes.' };
   }
+}
+
+// Guarda o PDF da lista de compras. O arquivo não é lido nem alterado: a paciente vê o mesmo PDF.
+export async function saveShoppingListAction(patientId: string, form: FormData) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const file = form.get('pdf');
+  if (!(file instanceof File) || file.type !== 'application/pdf') return { error: 'Escolha um arquivo PDF.' };
+  if (file.size > 3 * 1024 * 1024) return { error: 'O PDF tem mais de 3 MB. Exporte uma versão menor.' };
+
+  const admin = createAdminClient();
+  const { data: profile } = await admin.from('profiles').select('role').eq('id', patientId).single();
+  if (profile?.role !== 'patient' && patientId !== user?.id) return { error: 'Paciente não encontrada.' };
+
+  // Cria o espaço privado no primeiro uso; se já existir, o erro é ignorado.
+  await admin.storage.createBucket(BUCKET_LISTA, {
+    public: false,
+    fileSizeLimit: 3 * 1024 * 1024,
+    allowedMimeTypes: ['application/pdf'],
+  });
+  const { error } = await admin.storage
+    .from(BUCKET_LISTA)
+    .upload(caminhoLista(patientId), file, { contentType: 'application/pdf', upsert: true, cacheControl: '0' });
+  if (error) return { error: 'Não foi possível enviar a lista agora. Tente de novo.' };
+
+  revalidatePath('/biblioteca/lista-de-compras');
+  revalidatePath(`/biblioteca/admin/pacientes/${patientId}`);
+  return {};
+}
+
+export async function removeShoppingListAction(patientId: string) {
+  await requireAdmin();
+  const { error } = await createAdminClient().storage.from(BUCKET_LISTA).remove([caminhoLista(patientId)]);
+  if (error) return { error: 'Não foi possível remover a lista agora. Tente de novo.' };
+
+  revalidatePath('/biblioteca/lista-de-compras');
+  revalidatePath(`/biblioteca/admin/pacientes/${patientId}`);
+  return {};
 }

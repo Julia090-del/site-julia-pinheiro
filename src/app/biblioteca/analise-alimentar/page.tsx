@@ -35,6 +35,7 @@ function round1(n: number) {
 
 export default function AnaliseAlimentarPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
@@ -84,6 +85,7 @@ export default function AnaliseAlimentarPage() {
   async function handlePickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const original = e.target.files?.[0];
     if (!original) return;
+    e.target.value = '';
     const file = await reduzirFoto(original);
     if (file.size > 3.5 * 1024 * 1024) {
       setError('Não consegui reduzir essa foto. Tire outra ou envie em JPG.');
@@ -101,6 +103,7 @@ export default function AnaliseAlimentarPage() {
     setPhotoFile(null);
     setPhotoPreview(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
+    if (galleryInputRef.current) galleryInputRef.current.value = '';
   }
 
   function addDescribedFood() {
@@ -335,28 +338,36 @@ export default function AnaliseAlimentarPage() {
             </div>
 
             {!photoPreview ? (
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="focus-ring flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-green/30 bg-cream/60 py-10 text-sm font-semibold text-green-deep transition hover:bg-cream"
-              >
-                <Icon name="camera" size={26} />
-                Enviar ou tirar uma foto
-              </button>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="focus-ring flex flex-1 flex-col items-center gap-2 rounded-xl border border-dashed border-green/30 bg-cream/60 py-8 text-sm font-semibold text-green-deep transition hover:bg-cream"
+                >
+                  <Icon name="camera" size={26} />
+                  Tirar foto
+                </button>
+                <button
+                  type="button"
+                  onClick={() => galleryInputRef.current?.click()}
+                  className="focus-ring flex flex-1 items-center justify-center rounded-xl border border-dashed border-green/30 bg-cream/60 py-8 text-sm font-semibold text-green-deep transition hover:bg-cream"
+                >
+                  Escolher da galeria
+                </button>
+              </div>
             ) : (
-              <div className="relative">
+              <div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={photoPreview}
-                  alt="Prévia da refeição"
-                  className="aspect-video w-full rounded-xl object-cover"
-                />
+                <img src={photoPreview} alt="Prévia da refeição" className="max-h-96 w-full rounded-xl object-contain" />
+                <p className="mt-3 text-sm text-ink-soft">
+                  Não ficou boa? Apague e escolha outra. A foto só é analisada depois que você confirmar.
+                </p>
                 <button
                   type="button"
                   onClick={removePhoto}
-                  className="focus-ring absolute right-2 top-2 rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-white"
+                  className="focus-ring mt-2 inline-flex min-h-11 items-center rounded-full border border-wine px-5 text-sm font-semibold text-wine"
                 >
-                  Remover
+                  Apagar foto
                 </button>
               </div>
             )}
@@ -368,6 +379,7 @@ export default function AnaliseAlimentarPage() {
               onChange={handlePickPhoto}
               className="hidden"
             />
+            <input ref={galleryInputRef} type="file" accept="image/*" onChange={handlePickPhoto} className="hidden" />
             {photoPreview && (
               <div className="mt-5 flex flex-col gap-3 border-t border-black/10 pt-5">
                 <div>
