@@ -61,15 +61,19 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const content = guide.content || {};
 
   return (
-    <>
-      <div className="mx-auto max-w-3xl px-4 py-5 sm:py-8">
+    <div>
+      {/* Fora do bloco do texto para o botão continuar à vista até o fim da página. */}
+      <div className="pointer-events-none sticky top-16 z-30 mx-auto max-w-3xl px-4 pt-3">
         <Link
           href={`/biblioteca?categoria=${encodeURIComponent(guide.category_slug)}`}
-          className="botao-voltar mb-3"
+          className="botao-voltar pointer-events-auto"
         >
           <Icon name="chevronLeft" size={16} />
           Voltar para {category?.name || 'a Área +eStratégia'}
         </Link>
+      </div>
+
+      <div className="mx-auto max-w-3xl px-4 pb-5 pt-3 sm:pb-8">
 
         <div className="mb-3 hidden flex-wrap items-center gap-1.5 text-xs text-ink-soft/70 sm:flex">
           <Link href="/biblioteca" className="font-semibold text-ink-soft">
@@ -137,6 +141,6 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }

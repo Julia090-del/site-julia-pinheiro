@@ -115,7 +115,13 @@ body {
 /* Botão de voltar: área de toque grande e visível, para acertar com o dedo. */
 @layer components {
   .botao-voltar {
+    /* Acompanha a rolagem, logo abaixo do cabeçalho. */
+    position: sticky;
+    top: 4rem;
+    z-index: 30;
     display: inline-flex;
+    background: var(--color-cream);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
     min-height: 3rem;
     align-items: center;
     gap: 0.5rem;
