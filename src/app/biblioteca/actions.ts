@@ -7,6 +7,9 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { limparPlano } from '@/lib/plano';
 import { lerPlanoDoPdf } from '@/lib/plano-pdf';
 import { BUCKET_FOTOS } from '@/lib/fotos';
+import { juntarTextos, normalizar, type IndiceBusca } from '@/lib/biblioteca/busca';
+import { canSeeRecipes } from '@/lib/receitas/access';
+import { RECIPE_GUIDES } from '@/lib/receitas/data';
 import { BUCKET_ITENS, BUCKET_LISTA, caminhoItens, caminhoLista } from '@/lib/lista';
 
 export async function signOut() {
@@ -269,4 +272,35 @@ export async function saveShoppingItemsAction(patientId: string, texto: string) 
   revalidatePath('/biblioteca/lista-de-compras');
   revalidatePath(`/biblioteca/admin/pacientes/${patientId}`);
   return {};
+}
+
+// Textos de dentro dos guias e das receitas, para a busca. Só é pedido quando a pessoa usa a busca.
+export async function getIndiceBuscaAction(): Promise<IndiceBusca> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { guias: {}, receitas: [] };
+
+  const [{ data: guides, error }, { data: profile }] = await Promise.all([
+    supabase.from('guides').select('slug, title, subtitle, content'),
+    supabase.from('profiles').select('role').eq('id', user.id).single(),
+  ]);
+  if (error) throw error;
+
+  return {
+    guias: Object.fromEntries(
+      (guides ?? []).map((g) => [g.slug, normalizar(juntarTextos([g.title, g.subtitle, g.content]))]),
+    ),
+    receitas: canSeeRecipes(profile?.role)
+      ? RECIPE_GUIDES.flatMap((guia) =>
+          guia.recipes.map((r) => ({
+            slug: r.slug,
+            guia: guia.slug,
+            titulo: r.title,
+            texto: normalizar(juntarTextos([r.title, r.ingredients, r.steps])),
+          })),
+        )
+      : [],
+  };
 }

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Icon } from '@/lib/biblioteca/icons';
 import GuideCard, { type GuideCardData } from './GuideCard';
+import { getIndiceBuscaAction } from '@/app/biblioteca/actions';
+import { contemTudo, normalizar, type IndiceBusca } from '@/lib/biblioteca/busca';
 
 type Category = { slug: string; name: string; icon: string | null };
 
@@ -39,6 +41,17 @@ export default function BibliotecaHome({
   const searchParams = useSearchParams();
   const [categoria, setCategoria] = useState(searchParams.get('categoria') ?? '');
   const [search, setSearch] = useState('');
+  const [indice, setIndice] = useState<IndiceBusca | null>(null);
+  const [carregando, setCarregando] = useState(false);
+
+  function carregarIndice() {
+    if (indice || carregando) return;
+    setCarregando(true);
+    getIndiceBuscaAction()
+      .then(setIndice)
+      .catch(() => {}) // sem o índice, a busca continua pelos títulos
+      .finally(() => setCarregando(false));
+  }
 
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const categoryNameBySlug = useMemo(
@@ -59,14 +72,17 @@ export default function BibliotecaHome({
   }, [guides]);
 
   const filteredGuides = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = search.trim();
     return guides.filter((g) => {
       const matchesCategory = !categoria || g.category_slug === categoria;
       const matchesSearch =
-        !q || g.title.toLowerCase().includes(q) || (g.subtitle ?? '').toLowerCase().includes(q);
+        !q || contemTudo(indice?.guias[g.slug] ?? normalizar(`${g.title} ${g.subtitle ?? ''}`), q);
       return matchesCategory && matchesSearch;
     });
-  }, [guides, categoria, search]);
+  }, [guides, categoria, search, indice]);
+
+  const receitasEncontradas =
+    search.trim() && !categoria ? (indice?.receitas ?? []).filter((r) => contemTudo(r.texto, search)) : [];
 
   const browsing = !search && !categoria;
 
@@ -92,7 +108,7 @@ export default function BibliotecaHome({
   }
 
   return (
-    <main id="conteudos" className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
       {/* Boas-vindas */}
       <div className="mb-8 rounded-2xl bg-green px-5 py-6 text-cream sm:mb-10 sm:px-10 sm:py-9">
         <h1 className="mb-2.5 font-serif text-2xl sm:text-3xl">Olá{firstName ? `, ${firstName}` : ''}!</h1>
@@ -181,7 +197,7 @@ export default function BibliotecaHome({
       </div>
 
       {/* Busca */}
-      <div className="mb-10">
+      <div id="conteudos" className="mb-10 scroll-mt-20">
         <div className="relative">
           <Icon
             name="search"
@@ -191,7 +207,11 @@ export default function BibliotecaHome({
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onFocus={carregarIndice}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              carregarIndice();
+            }}
             placeholder="O que você está procurando?"
             className="focus-ring w-full rounded-full border border-black/10 bg-white py-3 pl-11 pr-4 text-base placeholder:text-ink-soft/50 sm:text-sm"
           />
@@ -281,7 +301,9 @@ export default function BibliotecaHome({
           );
         })
       ) : filteredGuides.length === 0 ? (
-        <p className="text-ink-soft">Nenhum guia encontrado.</p>
+        receitasEncontradas.length === 0 && (
+          <p className="text-ink-soft">{carregando ? 'Procurando...' : 'Nenhum resultado encontrado.'}</p>
+        )
       ) : (
         <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-4">
           {filteredGuides.map((g) => (
@@ -293,6 +315,22 @@ export default function BibliotecaHome({
             />
           ))}
         </div>
+      )}
+
+      {receitasEncontradas.length > 0 && (
+        <section className="mt-8">
+          <h2 className="mb-2 font-serif text-lg text-green">Receitas</h2>
+          {receitasEncontradas.map((r) => (
+            <Link
+              key={`${r.guia}/${r.slug}`}
+              href={`/biblioteca/receitas/${r.guia}`}
+              className="focus-ring flex min-h-12 items-center justify-between gap-3 border-b border-black/10 px-1 py-2 text-sm font-semibold text-ink hover:text-wine"
+            >
+              {r.titulo}
+              <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
+            </Link>
+          ))}
+        </section>
       )}
 
       {/* Regras do acompanhamento */}
