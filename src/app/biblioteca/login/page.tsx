@@ -77,6 +77,9 @@ export default function LoginPage() {
           >
             Esqueci minha senha
           </a>
+          <a href="/privacidade" className="focus-ring text-center text-xs text-ink-soft underline">
+            Aviso de privacidade
+          </a>
         </form>
       </div>
     </main>

@@ -7,7 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { limparPlano } from '@/lib/plano';
 import { lerPlanoDoPdf } from '@/lib/plano-pdf';
 import { BUCKET_FOTOS } from '@/lib/fotos';
-import { BUCKET_LISTA, caminhoLista } from '@/lib/lista';
+import { BUCKET_ITENS, BUCKET_LISTA, caminhoItens, caminhoLista } from '@/lib/lista';
 
 export async function signOut() {
   const supabase = await createClient();
@@ -118,6 +118,7 @@ export async function deletePatientAction(patientId: string) {
   }
 
   await admin.storage.from(BUCKET_LISTA).remove([caminhoLista(patientId)]);
+  await admin.storage.from(BUCKET_ITENS).remove([caminhoItens(patientId)]);
 
   // Perfil, favoritos, guias vistos, uso e análises saem junto (on delete cascade no banco).
   const { error } = await admin.auth.admin.deleteUser(patientId);
@@ -233,6 +234,37 @@ export async function removeShoppingListAction(patientId: string) {
   await requireAdmin();
   const { error } = await createAdminClient().storage.from(BUCKET_LISTA).remove([caminhoLista(patientId)]);
   if (error) return { error: 'Não foi possível remover a lista agora. Tente de novo.' };
+
+  revalidatePath('/biblioteca/lista-de-compras');
+  revalidatePath(`/biblioteca/admin/pacientes/${patientId}`);
+  return {};
+}
+
+// Guarda a lista escrita (um produto por linha). Texto vazio apaga a lista.
+export async function saveShoppingItemsAction(patientId: string, texto: string) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const admin = createAdminClient();
+  const { data: profile } = await admin.from('profiles').select('role').eq('id', patientId).single();
+  if (profile?.role !== 'patient' && patientId !== user?.id) return { error: 'Paciente não encontrada.' };
+
+  const limpo = texto.replace(/\r/g, '').trim();
+  if (limpo.length > 5000) return { error: 'A lista ficou grande demais.' };
+
+  await admin.storage.createBucket(BUCKET_ITENS, { public: false, fileSizeLimit: 64 * 1024 });
+  const arquivos = admin.storage.from(BUCKET_ITENS);
+  const { error } = limpo
+    ? await arquivos.upload(caminhoItens(patientId), new Blob([limpo], { type: 'text/plain' }), {
+        contentType: 'text/plain;charset=utf-8',
+        upsert: true,
+        cacheControl: '0',
+      })
+    : await arquivos.remove([caminhoItens(patientId)]);
+  if (error) return { error: 'Não foi possível salvar a lista agora. Tente de novo.' };
 
   revalidatePath('/biblioteca/lista-de-compras');
   revalidatePath(`/biblioteca/admin/pacientes/${patientId}`);

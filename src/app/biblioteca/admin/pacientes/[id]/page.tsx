@@ -1,4 +1,4 @@
-import { buscarLista } from '@/lib/lista';
+import { buscarItens, buscarLista } from '@/lib/lista';
 import ListaCompras from './ListaCompras';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -52,6 +52,7 @@ export default async function PacienteHistoricoPage({ params }: { params: Promis
   }
 
   const lista = viewer?.role === 'admin' ? await buscarLista(patient.id) : null;
+  const itens = viewer?.role === 'admin' ? await buscarItens(patient.id) : '';
 
   const { data, error } = await supabase
     .from('meal_analyses')
@@ -88,7 +89,7 @@ export default async function PacienteHistoricoPage({ params }: { params: Promis
       </Link>
 
       {/* Só a administradora recebe o link do arquivo. */}
-      {viewer?.role === 'admin' && <ListaCompras patientId={patient.id} url={lista?.url} />}
+      {viewer?.role === 'admin' && <ListaCompras patientId={patient.id} url={lista?.url} itens={itens} />}
 
       {patientEmail && (
         <div className="mb-6">

@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { removeShoppingListAction, saveShoppingListAction } from '@/app/biblioteca/actions';
+import { removeShoppingListAction, saveShoppingItemsAction, saveShoppingListAction } from '@/app/biblioteca/actions';
 
-export default function ListaCompras({ patientId, url }: { patientId: string; url?: string }) {
+export default function ListaCompras({ patientId, url, itens }: { patientId: string; url?: string; itens: string }) {
+  const [texto, setTexto] = useState(itens);
   const [mensagem, setMensagem] = useState('');
   const [confirmando, setConfirmando] = useState(false);
   const [ocupado, startTransition] = useTransition();
@@ -35,6 +36,31 @@ export default function ListaCompras({ patientId, url }: { patientId: string; ur
   return (
     <section className="mb-6">
       <p className="text-sm font-semibold text-green">Lista de compras</p>
+      <label htmlFor="itens-lista" className="mt-2 block text-sm text-ink-soft">
+        Cole os produtos, um por linha. Para separar por grupo, escreva o nome com dois pontos (ex.: Hortifruti:).
+      </label>
+      <textarea
+        id="itens-lista"
+        rows={8}
+        value={texto}
+        onChange={(e) => setTexto(e.target.value)}
+        placeholder={'Hortifruti:\nBanana\nAlface'}
+        className="focus-ring mt-2 w-full rounded-xl border border-green/30 bg-cream px-3 py-2 text-base text-ink"
+      />
+      <button
+        type="button"
+        disabled={ocupado}
+        onClick={() =>
+          executar(
+            () => saveShoppingItemsAction(patientId, texto),
+            texto.trim() ? 'Lista salva. A paciente já pode ver.' : 'Lista apagada.',
+          )
+        }
+        className="focus-ring mt-2 inline-flex min-h-11 items-center rounded-full bg-green px-5 text-sm font-semibold text-cream"
+      >
+        {ocupado ? 'Aguarde...' : 'Salvar lista'}
+      </button>
+      <p className="mt-4 text-sm text-ink-soft">PDF do Nutrio (opcional)</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
         <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-green px-5 text-sm font-semibold text-green focus-within:outline focus-within:outline-2">
           {ocupado ? 'Aguarde...' : url ? 'Trocar PDF' : 'Enviar PDF do Nutrio'}

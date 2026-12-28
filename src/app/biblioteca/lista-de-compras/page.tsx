@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { Icon } from '@/lib/biblioteca/icons';
-import { buscarLista } from '@/lib/lista';
+import { buscarItens, buscarLista, lerItens } from '@/lib/lista';
+import Marcar from './Marcar';
 
 export const metadata: Metadata = { title: 'Lista de compras' };
 
@@ -15,7 +16,8 @@ export default async function ListaDeComprasPage() {
   if (!user) redirect('/biblioteca/login');
 
   // Sempre a lista da própria pessoa logada.
-  const lista = await buscarLista(user.id);
+  const [lista, texto] = await Promise.all([buscarLista(user.id), buscarItens(user.id)]);
+  const grupos = lerItens(texto);
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-5 sm:py-8">
@@ -25,22 +27,24 @@ export default async function ListaDeComprasPage() {
       </Link>
       <h1 className="mb-2 font-serif text-2xl leading-tight text-wine sm:text-3xl">Lista de compras</h1>
 
-      {!lista ? (
+      {!lista && !grupos.length && (
         <p className="text-[15px] leading-relaxed text-ink-soft">Sua lista ainda não está disponível.</p>
-      ) : (
-        <>
-          <p className="mb-5 text-xs text-ink-soft/70">
-            Enviada em {new Date(lista.enviadaEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
+      )}
+      {grupos.length > 0 && <Marcar chave={`lista-compras:${user.id}`} grupos={grupos} />}
+      {lista && (
+        <div className="mt-6">
+          <p className="mb-2 text-xs text-ink-soft/70">
+            PDF enviado em {new Date(lista.enviadaEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
           </p>
           <a
             href={lista.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="focus-ring inline-flex min-h-12 items-center rounded-full bg-green px-6 text-base font-semibold text-cream"
+            className="focus-ring inline-flex min-h-12 items-center rounded-full border border-green px-6 text-base font-semibold text-green"
           >
-            Abrir lista de compras
+            Abrir PDF da lista
           </a>
-        </>
+        </div>
       )}
     </main>
   );
