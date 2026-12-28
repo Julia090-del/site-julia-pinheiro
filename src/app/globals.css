@@ -117,7 +117,7 @@ body {
   .botao-voltar {
     position: fixed;
     top: 0.25rem;
-    right: 1rem;
+    left: 1rem;
     z-index: 50;
     display: inline-flex;
     min-height: 2.5rem;
@@ -142,5 +142,13 @@ body {
     .botao-voltar {
       position: static;
     }
+  }
+}
+
+/* Com o botão à esquerda, o nome da área vai para a direita da barra (só no celular).
+   Fica fora de @layer para valer acima do "justify-between" do cabeçalho. */
+@media (max-width: 39.99rem) {
+  body:has(.botao-voltar) header > div {
+    justify-content: flex-end;
   }
 }
