@@ -14,6 +14,9 @@ export const metadata: Metadata = { title: 'Meu plano alimentar' };
 
 const NUTRIO_URL = 'https://apps.apple.com/app/id6742196335';
 const CALCULAVEIS = new Set(GRUPOS.flatMap((g) => g.alimentos.map((a) => a.nome)));
+// Nomes que vêm do PDF do Nutrio escritos de outro jeito na calculadora.
+const APELIDOS: Record<string, string> = { 'Queijo muçarela/mussarela': 'Queijo muçarela' };
+const naCalculadora = (nome: string) => APELIDOS[nome] ?? nome;
 
 export default async function PlanoPage() {
   const supabase = await createClient();
@@ -87,9 +90,9 @@ export default async function PlanoPage() {
                   <li key={k} className="flex items-start justify-between gap-4 py-3">
                     <div>
                       <p className="text-[15px] leading-snug text-ink">{i.alimento}</p>
-                      {i.gramas && CALCULAVEIS.has(i.alimento) && (
+                      {i.gramas && CALCULAVEIS.has(naCalculadora(i.alimento)) && (
                         <Link
-                          href={{ pathname: '/biblioteca/substituicoes', query: { alimento: i.alimento, g: i.gramas } }}
+                          href={{ pathname: '/biblioteca/substituicoes', query: { alimento: naCalculadora(i.alimento), g: i.gramas } }}
                           className="focus-ring inline-flex min-h-9 items-center text-xs font-semibold text-wine underline"
                         >
                           Trocar

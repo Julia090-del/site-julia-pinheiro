@@ -36,6 +36,11 @@ export const GRUPOS: Grupo[] = [
       a('Mandioquinha cozida', 80, 0.9, 18.9, 0.2),
       a('Cará cozido', 78, 1.5, 18.9, 0.1),
       a('Cuscuz de milho cozido', 113, 2.2, 25.3, 0.7),
+      a('Inhame cozido', 142, 0.5, 34.6, 0.1), // USDA 168486
+      a('Milho verde enlatado (escorrido)', 98, 3.2, 17.1, 2.4),
+      a('Pipoca com óleo, sem sal', 448, 9.9, 70.3, 15.9),
+      a('Pão de queijo assado', 363, 5.1, 34.2, 24.6),
+      a('Granola caseira', 489, 13.7, 53.9, 24.3), // USDA 171646
       a('Quinoa cozida', 120, 4.4, 21.3, 1.9), // USDA 168917
       a('Pão francês', 300, 8, 58.6, 3.1, { nome: 'unidade', plural: 'unidades', gramas: 50 }),
       a('Pão de forma integral', 253, 9.4, 49.9, 3.7, { nome: 'fatia', plural: 'fatias', gramas: 25 }),
@@ -61,9 +66,16 @@ export const GRUPOS: Grupo[] = [
       a('Tilápia grelhada', 128, 26.2, 0, 2.7), // USDA 175177
       a('Merluza assada', 122, 26.6, 0, 0.9),
       a('Atum em água (escorrido)', 116, 25.5, 0, 0.8), // USDA 171986
+      a('Carne moída (acém) cozida', 212, 26.7, 0, 10.9),
+      a('Sobrecoxa de frango sem pele assada', 233, 29.2, 0, 12),
+      a('Sardinha assada', 164, 32.2, 0, 3),
+      a('Salmão sem pele grelhado', 243, 26.1, 0, 14.5),
       a('Ovo cozido', 146, 13.3, 0.6, 9.5, { nome: 'unidade', plural: 'unidades', gramas: 50 }),
       a('Queijo minas frescal', 264, 17.4, 3.2, 20.2),
       a('Queijo cottage', 98, 11.1, 3.4, 4.3), // USDA 172179
+      a('Queijo muçarela', 330, 22.6, 3, 25.2),
+      a('Ricota', 140, 12.6, 3.8, 8.1),
+      a('Whey protein (pó)', 352, 78.1, 6.3, 1.6), // USDA 173180
     ],
   },
   {
@@ -82,6 +94,11 @@ export const GRUPOS: Grupo[] = [
       a('Laranja pera', 37, 1, 8.9, 0.1),
       a('Manga', 51, 0.9, 12.8, 0.2),
       a('Uva', 53, 0.7, 13.6, 0.2),
+      a('Tangerina poncã', 38, 0.8, 9.6, 0.1),
+      a('Goiaba vermelha', 54, 1.1, 13, 0.4),
+      a('Kiwi', 51, 1.3, 11.5, 0.6),
+      a('Pêssego', 36, 0.8, 9.3, 0),
+      a('Ameixa fresca', 53, 0.8, 13.9, 0),
     ],
   },
   {
@@ -91,6 +108,9 @@ export const GRUPOS: Grupo[] = [
       a('Leite desnatado', 34, 3.4, 5, 0.1), // USDA 171269
       a('Iogurte natural integral', 51, 4.1, 1.9, 3),
       a('Iogurte natural desnatado', 41, 3.8, 5.8, 0.3),
+      a('Requeijão cremoso', 257, 9.6, 2.4, 23.4),
+      a('Leite em pó integral', 497, 25.4, 39.2, 26.9),
+      a('Leite em pó desnatado', 362, 34.7, 53, 0.9),
     ],
   },
   {
@@ -103,6 +123,20 @@ export const GRUPOS: Grupo[] = [
       a('Amendoim torrado', 606, 22.5, 18.7, 54),
       a('Pasta de amendoim integral', 598, 22.2, 22.3, 51.4), // USDA 172470
       a('Abacate', 96, 1.2, 6, 8.4),
+      a('Nozes', 620, 14, 18.4, 59.4),
+      a('Amêndoa torrada salgada', 581, 18.6, 29.5, 47.3),
+      a('Semente de chia', 486, 16.5, 42.1, 30.7), // USDA 170554
+      a('Semente de linhaça', 495, 14.1, 43.3, 32.3),
+    ],
+  },
+  {
+    nome: 'Doces',
+    alimentos: [
+      a('Chocolate ao leite', 540, 7.2, 59.6, 30.3),
+      a('Chocolate meio amargo', 475, 4.9, 62.4, 29.9),
+      a('Chocolate 70 a 85% cacau', 598, 7.8, 45.9, 42.6), // USDA 170273
+      a('Doce de leite cremoso', 306, 5.5, 59.5, 6),
+      a('Mel', 309, 0, 84, 0),
     ],
   },
 ];

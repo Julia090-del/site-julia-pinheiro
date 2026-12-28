@@ -9,6 +9,17 @@ const numero = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits:
 // Arredonda para uma quantidade fácil de pesar: de 1 em 1 g quando é pouco, de 5 em 5 g no resto.
 const arredondar = (g: number) => (g < 30 ? Math.max(1, Math.round(g)) : Math.round(g / 5) * 5);
 
+const MACROS = [
+  ['Proteína', 'proteina'],
+  ['Carboidrato', 'carbo'],
+  ['Gordura', 'gordura'],
+] as const;
+
+// Gramas de cada macro na porção, já arredondadas (a diferença é feita com os mesmos números que aparecem).
+const porcao = (alimento: Alimento, gramas: number) => MACROS.map(([, k]) => Math.round((alimento[k] * gramas) / 100));
+
+const diferenca = (d: number) => (d === 0 ? 'igual' : `${numero(Math.abs(d))} g a ${d > 0 ? 'mais' : 'menos'}`);
+
 function medida(alimento: Alimento, gramas: number) {
   if (!alimento.unidade) return null;
   const q = Math.round((gramas / alimento.unidade.gramas) * 2) / 2;
@@ -36,6 +47,7 @@ export default function Calculadora({
   const gramas = Number(quantidade.replace(',', '.'));
   const valido = Boolean(origem) && gramas > 0 && gramas <= 2000;
   const kcal = valido ? (origem!.kcal * gramas) / 100 : 0;
+  const base = valido ? porcao(origem!, gramas) : [0, 0, 0];
 
   return (
     <>
@@ -79,6 +91,10 @@ export default function Calculadora({
               No lugar de <strong className="text-ink">{numero(gramas)} g de {origem!.nome.toLowerCase()}</strong> (cerca
               de {numero(kcal)} kcal), você pode comer <strong className="text-ink">uma</strong> destas opções:
             </p>
+            <p className="mb-4 border-l-2 border-wine pl-3 text-sm text-ink-soft">
+              Essa porção tem: {MACROS.map(([rotuloMacro], i) => `${rotuloMacro} ${numero(base[i])} g`).join(' · ')}. Em cada
+              opção aparece quanto muda em relação a ela.
+            </p>
             <ul className="divide-y divide-black/10 border-y border-black/10">
               {grupo!.alimentos
                 .filter((x) => x.nome !== origem!.nome)
@@ -88,10 +104,16 @@ export default function Calculadora({
                     <li key={x.nome} className="flex items-start justify-between gap-4 py-3.5">
                       <div>
                         <p className="text-[15px] font-semibold leading-snug text-ink">{x.nome}</p>
-                        <p className="mt-0.5 text-xs text-ink-soft/70">
-                          Proteína {numero((x.proteina * g) / 100)} g · Carbo {numero((x.carbo * g) / 100)} g · Gordura{' '}
-                          {numero((x.gordura * g) / 100)} g
-                        </p>
+                        <ul className="mt-1 text-xs leading-relaxed text-ink-soft">
+                          {porcao(x, g).map((valor, i) => (
+                            <li key={MACROS[i][1]}>
+                              {MACROS[i][0]} {numero(valor)} g{' '}
+                              <span className={valor === base[i] ? '' : 'font-semibold text-wine'}>
+                                ({diferenca(valor - base[i])})
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                       <div className="flex-shrink-0 text-right">
                         <p className="font-serif text-lg leading-snug text-wine">{numero(g)} g</p>
