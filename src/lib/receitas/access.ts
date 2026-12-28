@@ -1,7 +1,7 @@
 // Quem pode ver a aba "Receitas".
-// Enquanto as receitas estão em teste, só a nutricionista (admin) vê a aba.
-// Para liberar para as pacientes, troque para `false` (e só então publique).
-export const RECIPES_ADMIN_ONLY = true;
+// Liberada para as pacientes. Com `true`, só a nutricionista (admin) vê a aba.
+// Depois de trocar, é preciso publicar o site.
+export const RECIPES_ADMIN_ONLY = false;
 
 export function canSeeRecipes(role: string | null | undefined): boolean {
   return !RECIPES_ADMIN_ONLY || role === 'admin';
