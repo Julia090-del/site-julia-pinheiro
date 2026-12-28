@@ -42,7 +42,7 @@ export default async function FotosDaPacientePage({ params }: { params: Promise<
   return (
     <div>
       <Link href={`/biblioteca/admin/pacientes/${id}`} className="botao-voltar mb-3">
-        ← {patient.full_name || 'Paciente'}
+        ← Voltar
       </Link>
       <h1 className="mb-1 mt-3 font-serif text-2xl text-green">Fotos das refeições</h1>
       <p className="mb-6 text-sm text-ink-soft">Data e horário em que cada foto foi enviada (horário de Brasília).</p>

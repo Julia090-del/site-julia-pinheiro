@@ -57,7 +57,7 @@ export default async function PlanoPage() {
         className="botao-voltar mb-3"
       >
         <Icon name="chevronLeft" size={16} />
-        Início
+        Voltar
       </Link>
       <h1 className="mb-2 font-serif text-2xl leading-tight text-wine sm:text-3xl">Meu plano alimentar</h1>
 

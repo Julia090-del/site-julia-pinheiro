@@ -57,7 +57,7 @@ export default function RegrasPage() {
         className="botao-voltar mb-3"
       >
         <Icon name="chevronLeft" size={16} />
-        Início
+        Voltar
       </Link>
       <p className="mb-1 font-serif text-sm italic text-wine">Área +eStratégia</p>
       <h1 className="mb-2 font-serif text-2xl text-green sm:text-3xl">

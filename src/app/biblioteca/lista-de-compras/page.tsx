@@ -21,7 +21,7 @@ export default async function ListaDeComprasPage() {
     <main className="mx-auto max-w-3xl px-4 py-5 sm:py-8">
       <Link href="/biblioteca" className="botao-voltar mb-3">
         <Icon name="chevronLeft" size={16} />
-        Início
+        Voltar
       </Link>
       <h1 className="mb-2 font-serif text-2xl leading-tight text-wine sm:text-3xl">Lista de compras</h1>
 

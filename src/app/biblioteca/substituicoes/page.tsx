@@ -20,7 +20,7 @@ export default async function SubstituicoesPage({
         className="botao-voltar mb-3"
       >
         <Icon name="chevronLeft" size={16} />
-        Início
+        Voltar
       </Link>
       <h1 className="mb-2 font-serif text-2xl leading-tight text-wine sm:text-3xl">Calculadora de substituições</h1>
       <p className="mb-6 max-w-[60ch] text-[15px] leading-relaxed text-ink-soft">

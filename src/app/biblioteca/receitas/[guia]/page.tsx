@@ -22,7 +22,7 @@ export default async function ReceitasGuiaPage({ params }: { params: Promise<{ g
         className="botao-voltar mb-3"
       >
         <Icon name="chevronLeft" size={16} />
-        Voltar para Receitas
+        Voltar
       </Link>
 
       <p className="mb-1 font-serif text-sm italic text-wine">Receitas</p>
