@@ -46,7 +46,9 @@ export default function AnaliseAlimentarPage() {
   const [hasDrink, setHasDrink] = useState<'sim' | 'nao' | null>(null);
   const [drinkName, setDrinkName] = useState('');
 
-  const [showManual, setShowManual] = useState(false);
+  // Cada refeição é analisada de um jeito só: pela foto ou pelas quantidades digitadas.
+  const [modo, setModo] = useState<'foto' | 'quantidade'>('foto');
+  const usaFoto = modo === 'foto';
   const [manualItems, setManualItems] = useState<ManualItemInput[]>([]);
   const [manualName, setManualName] = useState('');
   const [manualGrams, setManualGrams] = useState('');
@@ -148,8 +150,12 @@ export default function AnaliseAlimentarPage() {
   function handleReview() {
     setError(null);
     setResult(null);
-    if (!photoFile && manualItems.length === 0) {
-      setError('Envie uma foto da refeição ou informe pelo menos um alimento manualmente.');
+    if (usaFoto && !photoFile) {
+      setError('Tire uma foto da refeição ou escolha uma da galeria.');
+      return;
+    }
+    if (!usaFoto && manualItems.length === 0) {
+      setError('Informe pelo menos um alimento e a quantidade, e toque em +.');
       return;
     }
     // Se ela digitou um alimento e esqueceu de clicar em "+", inclui automaticamente.
@@ -160,7 +166,7 @@ export default function AnaliseAlimentarPage() {
       setFoodName('');
       setFoodMethod('');
     }
-    if (photoFile && foods.length === 0) {
+    if (usaFoto && foods.length === 0) {
       setError(
         foodName.trim()
           ? 'Escolha também o método de preparo do alimento que você digitou.'
@@ -169,11 +175,11 @@ export default function AnaliseAlimentarPage() {
       return;
     }
 
-    if (photoFile && !hasDrink) {
+    if (usaFoto && !hasDrink) {
       setError('Informe se há alguma bebida na foto (sim ou não).');
       return;
     }
-    if (photoFile && hasDrink === 'sim' && !drinkName.trim()) {
+    if (usaFoto && hasDrink === 'sim' && !drinkName.trim()) {
       setError('Informe qual é a bebida da foto.');
       return;
     }
@@ -187,13 +193,13 @@ export default function AnaliseAlimentarPage() {
     setError(null);
     setLoading(true);
     const formData = new FormData();
-    if (photoFile) {
+    if (usaFoto && photoFile) {
       formData.set('photo', photoFile);
       formData.set('hasDrink', hasDrink ?? '');
       formData.set('drinkName', hasDrink === 'sim' ? drinkName.trim() : '');
     }
-    formData.set('manualItems', JSON.stringify(manualItems));
-    formData.set('describedFoods', JSON.stringify(photoFile ? describedFoods : []));
+    formData.set('manualItems', JSON.stringify(usaFoto ? [] : manualItems));
+    formData.set('describedFoods', JSON.stringify(usaFoto ? describedFoods : []));
 
     const res = await analyzeMealAction(formData);
     setLoading(false);
@@ -286,20 +292,24 @@ export default function AnaliseAlimentarPage() {
     setHasDrink(null);
     setDrinkName('');
     setConfirming(false);
-    setShowManual(false);
   }
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-8">
       <p className="mb-1 font-serif text-sm italic text-wine">Área +eStratégia</p>
       <h1 className="mb-2 font-serif text-2xl text-wine sm:text-3xl">Análise de Refeição</h1>
-      <p className="mb-1.5 max-w-[60ch] text-ink-soft">
-        Para quando você comeu fora de casa ou não sabe a quantidade — restaurante, delivery, viagem ou
-        evento. Fotografe a refeição e tenha uma estimativa de calorias e macronutrientes.
-      </p>
-      <p className="mb-4 max-w-[60ch] text-sm text-ink-soft/70">
-        Não é preciso fotografar todas as refeições — use como apoio quando for útil.
-      </p>
+      {/* A introdução só aparece antes de enviar: depois ela já não ajuda. */}
+      {!result && !confirming && (
+        <>
+          <p className="mb-1.5 max-w-[60ch] text-ink-soft">
+            Para ter uma estimativa de calorias e macronutrientes de uma refeição — em casa, no restaurante,
+            no delivery, em viagem ou em um evento.
+          </p>
+          <p className="mb-4 max-w-[60ch] text-sm text-ink-soft/70">
+            Não é preciso fotografar todas as refeições — use como apoio quando for útil.
+          </p>
+        </>
+      )}
 
       {usage && !usage.isAdmin && (
         <div className="mb-6 flex flex-wrap gap-2 text-xs text-ink-soft">
@@ -318,297 +328,322 @@ export default function AnaliseAlimentarPage() {
 
       {!result && !confirming && (
         <div className="flex flex-col gap-6">
-          <div className="rounded-2xl border border-black/10 bg-white p-5">
-            <h2 className="mb-3 flex items-center gap-2 font-serif text-lg text-green">
-              <Icon name="camera" size={19} className="text-wine" />
-              Analisar uma foto
-            </h2>
-
-            <div className="mb-4 flex gap-3 rounded-xl border border-green/15 bg-green/5 px-4 py-3 text-sm text-green-deep">
-              <Icon name="info" size={18} className="mt-0.5 flex-shrink-0 text-green-soft" />
-              <div>
-                <strong>Para a estimativa ficar mais próxima da realidade:</strong>
-                <ul className="mt-1 list-disc pl-4">
-                  <li>Fotografe de cima, mostrando o prato inteiro.</li>
-                  <li>Deixe um garfo ou uma colher ao lado do prato — serve de referência de tamanho.</li>
-                  <li>Use boa iluminação e deixe os alimentos separados, sem sobrepor.</li>
-                  <li>Se for possível, fotografe antes de começar a comer.</li>
-                </ul>
-              </div>
+          <div>
+            <h2 className="mb-2 font-serif text-lg text-green">Você sabe a quantidade do que está no prato?</h2>
+            <div className="flex flex-col gap-2 sm:flex-row" role="radiogroup" aria-label="Você sabe a quantidade do que está no prato?">
+              {(
+                [
+                  ['foto', 'camera', 'Não sei a quantidade', 'Use a foto: a análise estima as porções do prato.'],
+                  ['quantidade', 'scale', 'Sei a quantidade', 'Digite em gramas ou medida caseira. Não precisa de foto.'],
+                ] as const
+              ).map(([valor, icone, titulo, texto]) => (
+                <button
+                  key={valor}
+                  type="button"
+                  role="radio"
+                  aria-checked={modo === valor}
+                  onClick={() => {
+                    setModo(valor);
+                    setError(null);
+                  }}
+                  className={`focus-ring flex flex-1 items-start gap-3 rounded-xl border px-4 py-3 text-left transition ${
+                    modo === valor ? 'border-green bg-green text-cream' : 'border-black/15 bg-white text-ink-soft hover:border-green/40'
+                  }`}
+                >
+                  <Icon name={icone} size={19} className="mt-0.5 flex-shrink-0" />
+                  <span>
+                    <span className="block text-sm font-bold">{titulo}</span>
+                    <span className="mt-0.5 block text-xs opacity-85">{texto}</span>
+                  </span>
+                </button>
+              ))}
             </div>
+          </div>
 
-            {!photoPreview ? (
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="focus-ring flex flex-1 flex-col items-center gap-2 rounded-xl border border-dashed border-green/30 bg-cream/60 py-8 text-sm font-semibold text-green-deep transition hover:bg-cream"
-                >
-                  <Icon name="camera" size={26} />
-                  Tirar foto
-                </button>
-                <button
-                  type="button"
-                  onClick={() => galleryInputRef.current?.click()}
-                  className="focus-ring flex flex-1 items-center justify-center rounded-xl border border-dashed border-green/30 bg-cream/60 py-8 text-sm font-semibold text-green-deep transition hover:bg-cream"
-                >
-                  Escolher da galeria
-                </button>
-              </div>
-            ) : (
-              <div>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photoPreview} alt="Prévia da refeição" className="max-h-96 w-full rounded-xl object-contain" />
-                <p className="mt-3 text-sm text-ink-soft">
-                  Não ficou boa? Apague e escolha outra. A foto só é analisada depois que você confirmar.
-                </p>
-                <button
-                  type="button"
-                  onClick={removePhoto}
-                  className="focus-ring mt-2 inline-flex min-h-11 items-center rounded-full border border-wine px-5 text-sm font-semibold text-wine"
-                >
-                  Apagar foto
-                </button>
-              </div>
-            )}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={handlePickPhoto}
-              className="hidden"
-            />
-            <input ref={galleryInputRef} type="file" accept="image/*" onChange={handlePickPhoto} className="hidden" />
-            {photoPreview && (
-              <div className="mt-5 flex flex-col gap-3 border-t border-black/10 pt-5">
+          {usaFoto && (
+            <div className="rounded-2xl border border-black/10 bg-white p-5">
+              <h2 className="mb-3 flex items-center gap-2 font-serif text-lg text-green">
+                <Icon name="camera" size={19} className="text-wine" />
+                Analisar uma foto
+              </h2>
+
+              <div className="mb-4 flex gap-3 rounded-xl border border-green/15 bg-green/5 px-4 py-3 text-sm text-green-deep">
+                <Icon name="info" size={18} className="mt-0.5 flex-shrink-0 text-green-soft" />
                 <div>
-                  <h3 className="font-serif text-base text-green">
-                    O que tem no prato? <span className="text-sm text-wine">(obrigatório)</span>
-                  </h3>
-                  <p className="mt-1 text-sm text-ink-soft">
-                    Informe cada alimento e como foi preparado. A foto será usada para estimar a quantidade de cada
-                    um.
-                  </p>
+                  <strong>Para a estimativa ficar mais próxima da realidade:</strong>
+                  <ul className="mt-1 list-disc pl-4">
+                    <li>Fotografe de cima, mostrando o prato inteiro.</li>
+                    <li>Deixe um garfo ou uma colher ao lado do prato — serve de referência de tamanho.</li>
+                    <li>Use boa iluminação e deixe os alimentos separados, sem sobrepor.</li>
+                    <li>Se for possível, fotografe antes de começar a comer.</li>
+                  </ul>
                 </div>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    type="text"
-                    value={foodName}
-                    onChange={(e) => setFoodName(e.target.value)}
-                    placeholder="Alimento (ex: Arroz)"
-                    maxLength={60}
-                    className="focus-ring flex-1 rounded-lg border border-black/15 px-3 py-2 text-sm"
-                  />
-                  <select
-                    value={foodMethod}
-                    onChange={(e) => setFoodMethod(e.target.value as PreparationMethod | '')}
-                    aria-label="Método de preparo"
-                    className="focus-ring rounded-lg border border-black/15 bg-white px-3 py-2 text-sm"
-                  >
-                    <option value="">Preparo…</option>
-                    {PREPARATION_METHODS.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
+              </div>
+
+              {!photoPreview ? (
+                <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={addDescribedFood}
-                    disabled={!foodName.trim() || !foodMethod}
-                    className="focus-ring rounded-lg bg-green px-4 py-2 text-sm font-semibold text-cream disabled:opacity-50"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="focus-ring flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-green/30 bg-cream/60 px-2 py-2 text-sm font-semibold text-green-deep transition hover:bg-cream"
                   >
-                    Adicionar
+                    <Icon name="camera" size={18} />
+                    Tirar foto
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => galleryInputRef.current?.click()}
+                    className="focus-ring flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-full border border-green/30 bg-cream/60 px-2 py-2 text-sm font-semibold text-green-deep transition hover:bg-cream"
+                  >
+                    Escolher da galeria
                   </button>
                 </div>
-                {describedFoods.length > 0 && (
-                  <ul className="flex flex-col gap-1.5">
-                    {describedFoods.map((f, i) => (
-                      <li
-                        key={i}
-                        className="flex items-center justify-between rounded-lg bg-cream/60 px-3 py-2 text-sm"
-                      >
-                        <span>
-                          {f.name} — {f.method}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => removeDescribedFood(i)}
-                          className="focus-ring text-xs font-semibold text-wine"
+              ) : (
+                <div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photoPreview} alt="Prévia da refeição" className="max-h-96 w-full rounded-xl object-contain" />
+                  <p className="mt-3 text-sm text-ink-soft">
+                    Não ficou boa? Apague e escolha outra. A foto só é analisada depois que você confirmar.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={removePhoto}
+                    className="focus-ring mt-2 inline-flex min-h-11 items-center rounded-full border border-wine px-5 text-sm font-semibold text-wine"
+                  >
+                    Apagar foto
+                  </button>
+                </div>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handlePickPhoto}
+                className="hidden"
+              />
+              <input ref={galleryInputRef} type="file" accept="image/*" onChange={handlePickPhoto} className="hidden" />
+              {photoPreview && (
+                <div className="mt-5 flex flex-col gap-3 border-t border-black/10 pt-5">
+                  <div>
+                    <h3 className="font-serif text-base text-green">
+                      O que tem no prato? <span className="text-sm text-wine">(obrigatório)</span>
+                    </h3>
+                    <p className="mt-1 text-sm text-ink-soft">
+                      Informe cada alimento e como foi preparado. A foto será usada para estimar a quantidade de cada
+                      um.
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      type="text"
+                      value={foodName}
+                      onChange={(e) => setFoodName(e.target.value)}
+                      placeholder="Alimento (ex: Arroz)"
+                      maxLength={60}
+                      className="focus-ring flex-1 rounded-lg border border-black/15 px-3 py-2 text-sm"
+                    />
+                    <select
+                      value={foodMethod}
+                      onChange={(e) => setFoodMethod(e.target.value as PreparationMethod | '')}
+                      aria-label="Método de preparo"
+                      className="focus-ring rounded-lg border border-black/15 bg-white px-3 py-2 text-sm"
+                    >
+                      <option value="">Preparo…</option>
+                      {PREPARATION_METHODS.map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={addDescribedFood}
+                      disabled={!foodName.trim() || !foodMethod}
+                      className="focus-ring rounded-lg bg-green px-4 py-2 text-sm font-semibold text-cream disabled:opacity-50"
+                    >
+                      Adicionar
+                    </button>
+                  </div>
+                  {describedFoods.length > 0 && (
+                    <ul className="flex flex-col gap-1.5">
+                      {describedFoods.map((f, i) => (
+                        <li
+                          key={i}
+                          className="flex items-center justify-between rounded-lg bg-cream/60 px-3 py-2 text-sm"
                         >
-                          remover
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                          <span>
+                            {f.name} — {f.method}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removeDescribedFood(i)}
+                            className="focus-ring text-xs font-semibold text-wine"
+                          >
+                            remover
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
 
-                <div className="mt-2 flex flex-col gap-2 border-t border-black/10 pt-4">
-                  <h3 className="font-serif text-base text-green">
-                    Tem bebida na foto? <span className="text-sm text-wine">(obrigatório)</span>
-                  </h3>
-                  <div className="flex gap-2" role="radiogroup" aria-label="Tem bebida na foto?">
-                    {(['sim', 'nao'] as const).map((opt) => (
+                  <div className="mt-2 flex flex-col gap-2 border-t border-black/10 pt-4">
+                    <h3 className="font-serif text-base text-green">
+                      Tem bebida na foto? <span className="text-sm text-wine">(obrigatório)</span>
+                    </h3>
+                    <div className="flex gap-2" role="radiogroup" aria-label="Tem bebida na foto?">
+                      {(['sim', 'nao'] as const).map((opt) => (
+                        <button
+                          key={opt}
+                          type="button"
+                          role="radio"
+                          aria-checked={hasDrink === opt}
+                          onClick={() => setHasDrink(opt)}
+                          className={`focus-ring rounded-full border px-5 py-2 text-sm font-semibold transition ${
+                            hasDrink === opt
+                              ? 'border-green bg-green text-cream'
+                              : 'border-black/15 bg-white text-ink-soft hover:border-green/40'
+                          }`}
+                        >
+                          {opt === 'sim' ? 'Sim' : 'Não'}
+                        </button>
+                      ))}
+                    </div>
+                    {hasDrink === 'sim' && (
+                      <input
+                        type="text"
+                        value={drinkName}
+                        onChange={(e) => setDrinkName(e.target.value)}
+                        placeholder="Qual bebida? (ex: Suco de laranja, refrigerante, água)"
+                        maxLength={60}
+                        className="focus-ring rounded-lg border border-black/15 px-3 py-2 text-sm"
+                      />
+                    )}
+                  </div>
+                </div>
+              )}
+              <p className="mt-3 text-xs text-ink-soft/70">
+                A foto é enviada a um serviço de inteligência artificial (Anthropic, fora do Brasil) só para
+                gerar essa estimativa — não é compartilhada com outras finalidades. A foto não fica salva, mas o
+                resultado da análise (alimentos, quantidades e calorias estimadas) fica registrado e pode ser
+                visto pela sua nutricionista.
+              </p>
+            </div>
+          )}
+
+          {!usaFoto && (
+            <div className="rounded-2xl border border-black/10 bg-white p-5">
+              <h2 className="flex items-center gap-2 font-serif text-lg text-green">
+                <Icon name="scale" size={19} className="text-wine" />
+                Informar a quantidade
+              </h2>
+                <div className="mt-4 flex flex-col gap-3">
+                  <p className="text-sm text-ink-soft">
+                    Informe cada alimento e a quantidade e toque em +. Não sabe as gramas? Use uma medida caseira,
+                    como colher de sopa rasa, concha média ou copo americano.
+                  </p>
+                  <div className="flex gap-2" role="radiogroup" aria-label="Tipo de quantidade">
+                    {(['gramas', 'medida'] as const).map((mode) => (
                       <button
-                        key={opt}
+                        key={mode}
                         type="button"
                         role="radio"
-                        aria-checked={hasDrink === opt}
-                        onClick={() => setHasDrink(opt)}
-                        className={`focus-ring rounded-full border px-5 py-2 text-sm font-semibold transition ${
-                          hasDrink === opt
+                        aria-checked={manualMode === mode}
+                        onClick={() => setManualMode(mode)}
+                        className={`focus-ring rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                          manualMode === mode
                             ? 'border-green bg-green text-cream'
                             : 'border-black/15 bg-white text-ink-soft hover:border-green/40'
                         }`}
                       >
-                        {opt === 'sim' ? 'Sim' : 'Não'}
+                        {mode === 'gramas' ? 'Em gramas' : 'Medida caseira'}
                       </button>
                     ))}
                   </div>
-                  {hasDrink === 'sim' && (
+                  <div className="flex flex-wrap gap-2">
                     <input
                       type="text"
-                      value={drinkName}
-                      onChange={(e) => setDrinkName(e.target.value)}
-                      placeholder="Qual bebida? (ex: Suco de laranja, refrigerante, água)"
-                      maxLength={60}
-                      className="focus-ring rounded-lg border border-black/15 px-3 py-2 text-sm"
+                      value={manualName}
+                      onChange={(e) => setManualName(e.target.value)}
+                      placeholder="Alimento (ex: Arroz)"
+                      className="focus-ring min-w-[10rem] flex-1 rounded-lg border border-black/15 px-3 py-2 text-sm"
                     />
-                  )}
-                </div>
-              </div>
-            )}
-            <p className="mt-3 text-xs text-ink-soft/70">
-              A foto é enviada a um serviço de inteligência artificial (Anthropic, fora do Brasil) só para
-              gerar essa estimativa — não é compartilhada com outras finalidades. A foto não fica salva, mas o
-              resultado da análise (alimentos, quantidades e calorias estimadas) fica registrado e pode ser
-              visto pela sua nutricionista.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-black/10 bg-white p-5">
-            <button
-              type="button"
-              onClick={() => setShowManual((v) => !v)}
-              className="focus-ring flex w-full items-center justify-between font-serif text-lg text-green"
-            >
-              <span className="inline-flex items-center gap-2">
-                <Icon name="scale" size={19} className="text-wine" />
-                Você sabe a quantidade?
-              </span>
-              <span className="text-sm text-ink-soft">{showManual ? '−' : '+'}</span>
-            </button>
-
-            {showManual && (
-              <div className="mt-4 flex flex-col gap-3">
-                <p className="text-sm text-ink-soft">
-                  Se você já sabe a quantidade de algum alimento, informe aqui — a análise vai usar esse valor em
-                  vez de estimar pela foto. Não sabe as gramas? Use uma medida caseira, como colher de sopa rasa,
-                  concha média ou copo americano.
-                </p>
-                <div className="flex gap-2" role="radiogroup" aria-label="Tipo de quantidade">
-                  {(['gramas', 'medida'] as const).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      role="radio"
-                      aria-checked={manualMode === mode}
-                      onClick={() => setManualMode(mode)}
-                      className={`focus-ring rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
-                        manualMode === mode
-                          ? 'border-green bg-green text-cream'
-                          : 'border-black/15 bg-white text-ink-soft hover:border-green/40'
-                      }`}
-                    >
-                      {mode === 'gramas' ? 'Em gramas' : 'Medida caseira'}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <input
-                    type="text"
-                    value={manualName}
-                    onChange={(e) => setManualName(e.target.value)}
-                    placeholder="Alimento (ex: Arroz)"
-                    className="focus-ring min-w-[10rem] flex-1 rounded-lg border border-black/15 px-3 py-2 text-sm"
-                  />
-                  {manualMode === 'gramas' ? (
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={manualGrams}
-                      onChange={(e) => setManualGrams(e.target.value)}
-                      placeholder="Gramas"
-                      className="focus-ring w-24 rounded-lg border border-black/15 px-3 py-2 text-sm"
-                    />
-                  ) : (
-                    <>
+                    {manualMode === 'gramas' ? (
                       <input
                         type="text"
                         inputMode="decimal"
-                        value={manualQty}
-                        onChange={(e) => setManualQty(e.target.value)}
-                        placeholder="Qtd"
-                        aria-label="Quantidade"
-                        className="focus-ring w-16 rounded-lg border border-black/15 px-3 py-2 text-sm"
+                        value={manualGrams}
+                        onChange={(e) => setManualGrams(e.target.value)}
+                        placeholder="Gramas"
+                        className="focus-ring w-24 rounded-lg border border-black/15 px-3 py-2 text-sm"
                       />
-                      <select
-                        value={manualUnit}
-                        onChange={(e) => setManualUnit(e.target.value as HouseholdUnit | '')}
-                        aria-label="Medida"
-                        className="focus-ring rounded-lg border border-black/15 bg-white px-3 py-2 text-sm"
-                      >
-                        <option value="">Medida…</option>
-                        {HOUSEHOLD_UNIT_GROUPS.map((g) => (
-                          <optgroup key={g.label} label={g.label}>
-                            {g.units.map((u) => (
-                              <option key={u} value={u}>
-                                {u}
-                              </option>
-                            ))}
-                          </optgroup>
-                        ))}
-                      </select>
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    onClick={addManualItem}
-                    className="focus-ring rounded-lg bg-green px-4 py-2 text-sm font-semibold text-cream"
-                  >
-                    +
-                  </button>
-                </div>
-                {manualItems.length > 0 && (
-                  <ul className="flex flex-col gap-1.5">
-                    {manualItems.map((item, i) => (
-                      <li
-                        key={i}
-                        className="flex items-center justify-between rounded-lg bg-cream/60 px-3 py-2 text-sm"
-                      >
-                        <span>
-                          {item.name} —{' '}
-                          {item.grams
-                            ? `${item.grams} g`
-                            : item.measure
-                              ? `${item.measure.qty} × ${item.measure.unit}`
-                              : ''}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => removeManualItem(i)}
-                          className="focus-ring text-xs font-semibold text-wine"
+                    ) : (
+                      <>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={manualQty}
+                          onChange={(e) => setManualQty(e.target.value)}
+                          placeholder="Qtd"
+                          aria-label="Quantidade"
+                          className="focus-ring w-16 rounded-lg border border-black/15 px-3 py-2 text-sm"
+                        />
+                        <select
+                          value={manualUnit}
+                          onChange={(e) => setManualUnit(e.target.value as HouseholdUnit | '')}
+                          aria-label="Medida"
+                          className="focus-ring rounded-lg border border-black/15 bg-white px-3 py-2 text-sm"
                         >
-                          remover
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
-          </div>
+                          <option value="">Medida…</option>
+                          {HOUSEHOLD_UNIT_GROUPS.map((g) => (
+                            <optgroup key={g.label} label={g.label}>
+                              {g.units.map((u) => (
+                                <option key={u} value={u}>
+                                  {u}
+                                </option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={addManualItem}
+                      className="focus-ring rounded-lg bg-green px-4 py-2 text-sm font-semibold text-cream"
+                    >
+                      +
+                    </button>
+                  </div>
+                  {manualItems.length > 0 && (
+                    <ul className="flex flex-col gap-1.5">
+                      {manualItems.map((item, i) => (
+                        <li
+                          key={i}
+                          className="flex items-center justify-between rounded-lg bg-cream/60 px-3 py-2 text-sm"
+                        >
+                          <span>
+                            {item.name} —{' '}
+                            {item.grams
+                              ? `${item.grams} g`
+                              : item.measure
+                                ? `${item.measure.qty} × ${item.measure.unit}`
+                                : ''}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removeManualItem(i)}
+                            className="focus-ring text-xs font-semibold text-wine"
+                          >
+                            remover
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+            </div>
+          )}
 
           {error && <p className="text-sm text-wine">{error}</p>}
 
@@ -631,7 +666,7 @@ export default function AnaliseAlimentarPage() {
               não gasta uma análise à toa.
             </p>
 
-            {photoPreview && (
+            {usaFoto && photoPreview && (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -656,7 +691,7 @@ export default function AnaliseAlimentarPage() {
               </>
             )}
 
-            {manualItems.length > 0 && (
+            {!usaFoto && manualItems.length > 0 && (
               <>
                 <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-soft">
                   Quantidades informadas por você
