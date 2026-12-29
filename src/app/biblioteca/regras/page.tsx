@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon } from '@/lib/biblioteca/icons';
 import { GRUPOS } from '@/lib/biblioteca/regras';
+import BotaoSuporte from '@/components/biblioteca/BotaoSuporte';
 
 export const metadata: Metadata = { title: 'Regras e combinados' };
 
@@ -15,6 +16,7 @@ export default function RegrasPage() {
         <Icon name="chevronLeft" size={16} />
         Voltar
       </Link>
+      <BotaoSuporte />
       <p className="mb-1 font-serif text-sm italic text-wine">Área +eStratégia</p>
       <h1 className="mb-2 font-serif text-2xl text-green sm:text-3xl">
         Regras e combinados do nosso acompanhamento

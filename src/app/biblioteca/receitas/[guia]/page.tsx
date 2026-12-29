@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/lib/biblioteca/icons';
 import { getRecipeGuide } from '@/lib/receitas/data';
+import BotaoSuporte from '@/components/biblioteca/BotaoSuporte';
 
 export async function generateMetadata({ params }: { params: Promise<{ guia: string }> }): Promise<Metadata> {
   const { guia } = await params;
@@ -24,6 +25,7 @@ export default async function ReceitasGuiaPage({ params }: { params: Promise<{ g
         <Icon name="chevronLeft" size={16} />
         Voltar
       </Link>
+      <BotaoSuporte />
 
       <p className="mb-1 font-serif text-sm italic text-wine">Receitas</p>
       <h1 className="mb-2 font-serif text-2xl text-wine sm:text-3xl">{guide.title}</h1>

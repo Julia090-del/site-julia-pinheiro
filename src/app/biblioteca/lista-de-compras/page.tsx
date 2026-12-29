@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { Icon } from '@/lib/biblioteca/icons';
 import { buscarItens, buscarLista, lerItens } from '@/lib/lista';
 import Marcar from './Marcar';
+import BotaoSuporte from '@/components/biblioteca/BotaoSuporte';
 
 export const metadata: Metadata = { title: 'Lista de compras' };
 
@@ -25,6 +26,7 @@ export default async function ListaDeComprasPage() {
         <Icon name="chevronLeft" size={16} />
         Voltar
       </Link>
+      <BotaoSuporte />
       <h1 className="mb-2 font-serif text-2xl leading-tight text-wine sm:text-3xl">Lista de compras</h1>
 
       {!lista && !grupos.length && (

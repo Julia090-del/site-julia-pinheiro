@@ -9,6 +9,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { BUCKET_FOTOS, horaBR, inicioDeHoje } from '@/lib/fotos';
 import EnviarFoto from './EnviarFoto';
 import FotoEnviada from './FotoEnviada';
+import BotaoSuporte from '@/components/biblioteca/BotaoSuporte';
 
 export const metadata: Metadata = { title: 'Meu plano alimentar' };
 
@@ -59,6 +60,7 @@ export default async function PlanoPage() {
         <Icon name="chevronLeft" size={16} />
         Voltar
       </Link>
+      <BotaoSuporte />
       <h1 className="mb-2 font-serif text-2xl leading-tight text-wine sm:text-3xl">Meu plano alimentar</h1>
 
       {!plano ? (

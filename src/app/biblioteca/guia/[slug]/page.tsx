@@ -7,6 +7,7 @@ import GuideCard from '@/components/biblioteca/GuideCard';
 import FavoriteToggleButton from '@/components/biblioteca/FavoriteToggleButton';
 import { recordGuideViewAction } from '@/app/biblioteca/actions';
 import type { GuideRow } from '@/lib/biblioteca/types';
+import BotaoSuporte from '@/components/biblioteca/BotaoSuporte';
 
 function formatDateShort(iso: string | null) {
   if (!iso) return '';
@@ -70,6 +71,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           <Icon name="chevronLeft" size={16} />
           Voltar
         </Link>
+        <BotaoSuporte />
 
         <div className="mb-3 hidden flex-wrap items-center gap-1.5 text-xs text-ink-soft/70 sm:flex">
           <Link href="/biblioteca" className="font-semibold text-ink-soft">

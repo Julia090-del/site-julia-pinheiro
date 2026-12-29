@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon } from '@/lib/biblioteca/icons';
 import Calculadora from './Calculadora';
+import BotaoSuporte from '@/components/biblioteca/BotaoSuporte';
 
 export const metadata: Metadata = { title: 'Cru e cozido' };
 
@@ -15,6 +16,7 @@ export default function CruCozidoPage() {
         <Icon name="chevronLeft" size={16} />
         Voltar
       </Link>
+      <BotaoSuporte />
       <h1 className="mb-2 font-serif text-2xl leading-tight text-wine sm:text-3xl">Calculadora cru e cozido</h1>
       <p className="mb-6 max-w-[60ch] text-[15px] leading-relaxed text-ink-soft">
         Descubra quanto pesar cru, ou quanto o alimento rende depois de pronto.
