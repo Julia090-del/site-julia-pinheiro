@@ -55,8 +55,8 @@ type UsageKind = 'analysis_photo' | 'analysis_manual' | 'correction';
 
 const WEEKLY_LIMITS: Record<UsageKind, number> = {
   analysis_photo: 10,
-  analysis_manual: 30,
-  correction: 30,
+  analysis_manual: 20,
+  correction: 10,
 };
 
 const LIMIT_MESSAGES: Record<UsageKind, string> = {
