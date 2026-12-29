@@ -5,6 +5,7 @@ import { signOut } from './actions';
 import RegisterServiceWorker from '@/components/biblioteca/RegisterServiceWorker';
 import BottomNav from '@/components/biblioteca/BottomNav';
 import { canSeeRecipes } from '@/lib/receitas/access';
+import { telasDeAbertura } from '@/lib/biblioteca/telas-de-abertura';
 
 export const metadata: Metadata = {
   title: {
@@ -16,7 +17,10 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: 'default',
     title: 'Área +eStratégia',
+    startupImage: telasDeAbertura,
   },
+  // O Next só escreve o nome novo desta marcação; o iPhone ainda procura o antigo.
+  other: { 'apple-mobile-web-app-capable': 'yes' },
   icons: {
     icon: '/icons/icon-512.png',
     apple: '/icons/apple-touch-icon.png',
@@ -25,6 +29,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: '#faf6ee',
+  colorScheme: 'light',
 };
 
 export default async function BibliotecaLayout({ children }: { children: React.ReactNode }) {
