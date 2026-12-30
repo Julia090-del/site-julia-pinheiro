@@ -79,6 +79,9 @@ export default async function BibliotecaLayout({ children }: { children: React.R
               >
                 Análise de Refeição
               </Link>
+              <Link href="/cupons" className="whitespace-nowrap hover:text-wine">
+                Cupons
+              </Link>
               {role === 'admin' && (
                 <Link href="/biblioteca/admin" className="whitespace-nowrap hover:text-wine">
                   Admin

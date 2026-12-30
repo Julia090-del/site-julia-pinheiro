@@ -54,6 +54,13 @@ export default function BottomNav({ isAdmin, showRecipes }: { isAdmin: boolean; 
                 Admin
               </Link>
             )}
+            <Link
+              href="/cupons"
+              onClick={() => setMenuOpen(false)}
+              className="border-t border-black/10 px-5 py-3.5 text-sm font-semibold text-ink"
+            >
+              Cupons
+            </Link>
             <form action={signOut}>
               <button
                 type="submit"

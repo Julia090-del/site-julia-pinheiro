@@ -195,6 +195,15 @@ body {
   }
 }
 
+/* No início não há botão de voltar: o suporte fica à direita, na linha do nome da área. */
+@media (max-width: 39.99rem) {
+  .botao-suporte.botao-suporte-inicio {
+    left: auto;
+    right: 1rem;
+    max-width: none;
+  }
+}
+
 /* Com o botão à esquerda, o nome da área vai para a direita da barra (só no celular).
    Fica fora de @layer para valer acima do "justify-between" do cabeçalho. */
 @media (max-width: 39.99rem) {

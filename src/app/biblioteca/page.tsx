@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import BibliotecaHome from '@/components/biblioteca/BibliotecaHome';
+import BotaoSuporte from '@/components/biblioteca/BotaoSuporte';
 import { canSeeRecipes } from '@/lib/receitas/access';
 
 export default async function BibliotecaHomePage() {
@@ -35,6 +36,9 @@ export default async function BibliotecaHomePage() {
 
   return (
     <Suspense fallback={null}>
+      <div className="mx-auto flex max-w-5xl justify-end px-4 sm:pt-4">
+        <BotaoSuporte className="botao-suporte-inicio" />
+      </div>
       <BibliotecaHome
         firstName={profile?.full_name?.split(' ')[0] ?? ''}
         categories={categories ?? []}

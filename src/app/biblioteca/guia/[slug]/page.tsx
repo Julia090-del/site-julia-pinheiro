@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { Icon } from '@/lib/biblioteca/icons';
 import GuideContent from '@/components/biblioteca/GuideContent';
+import OndeComprar from '@/components/biblioteca/OndeComprar';
 import GuideCard from '@/components/biblioteca/GuideCard';
 import FavoriteToggleButton from '@/components/biblioteca/FavoriteToggleButton';
 import { recordGuideViewAction } from '@/app/biblioteca/actions';
@@ -118,6 +119,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         </div>
 
         <GuideContent content={content} />
+        <OndeComprar guia={guide.slug} />
 
         <p className="mt-10 border-t border-black/10 pt-4 text-[13px] leading-relaxed text-ink-soft">
           {content.disclaimer ||

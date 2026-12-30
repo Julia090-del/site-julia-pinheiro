@@ -184,6 +184,16 @@ export default function BibliotecaHome({
             <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
           </Link>
           <Link
+            href="/cupons"
+            className="focus-ring flex items-center justify-between gap-3 border-b border-black/10 px-1 py-4 text-sm font-semibold text-ink transition hover:text-wine"
+          >
+            <span>
+              <span className="block">Cupons de desconto</span>
+              <span className="block text-xs font-normal text-ink-soft">Seus códigos das marcas parceiras</span>
+            </span>
+            <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
+          </Link>
+          <Link
             href="/biblioteca/cru-cozido"
             className="focus-ring flex items-center justify-between gap-3 border-b border-black/10 px-1 py-4 text-sm font-semibold text-ink transition hover:text-wine"
           >
