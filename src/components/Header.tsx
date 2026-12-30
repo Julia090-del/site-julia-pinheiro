@@ -78,12 +78,6 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-5 lg:flex">
-          <Link
-            href="/area/login"
-            className="focus-ring text-sm font-medium text-ink-soft transition-colors hover:text-green"
-          >
-            Área do paciente
-          </Link>
           <a
             href={getWhatsappLink("agendar")}
             target="_blank"
@@ -94,12 +88,6 @@ export function Header() {
           </a>
         </div>
 
-        <Link
-          href="/area/login"
-          className="focus-ring whitespace-nowrap rounded-full border border-green/25 px-3 py-1.5 text-[11px] font-semibold text-green lg:hidden"
-        >
-          Menu do paciente
-        </Link>
 
         <button
           type="button"
@@ -145,13 +133,6 @@ export function Header() {
               {link.label}
             </a>
           ))}
-          <Link
-            href="/area/login"
-            onClick={() => setOpen(false)}
-            className="font-serif text-3xl text-green"
-          >
-            Área do paciente
-          </Link>
           <a
             href={getWhatsappLink("agendar")}
             target="_blank"
