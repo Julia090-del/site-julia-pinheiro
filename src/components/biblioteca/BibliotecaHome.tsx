@@ -64,13 +64,6 @@ export default function BibliotecaHome({
     [guides, favoriteSet]
   );
 
-  const highlights = useMemo(() => {
-    const recent = guides
-      .filter((g) => g.updated_at)
-      .sort((a, b) => (b.updated_at! > a.updated_at! ? 1 : -1));
-    return [...new Set([...guides.filter((g) => g.is_featured), ...recent])].slice(0, 8);
-  }, [guides]);
-
   const filteredGuides = useMemo(() => {
     const q = search.trim();
     return guides.filter((g) => {
@@ -241,14 +234,6 @@ export default function BibliotecaHome({
         <section id="favoritos" className="mb-10 scroll-mt-20">
           <h2 className="mb-4 font-serif text-lg text-green after:mt-2 after:block after:h-px after:w-8 after:bg-wine sm:text-xl">Meus favoritos</h2>
           {renderRow(favoriteGuides)}
-        </section>
-      )}
-
-      {/* Destaques */}
-      {browsing && (
-        <section className="mb-10">
-          <h2 className="mb-4 font-serif text-lg text-green after:mt-2 after:block after:h-px after:w-8 after:bg-wine sm:text-xl">Destaques</h2>
-          {renderRow(highlights)}
         </section>
       )}
 
