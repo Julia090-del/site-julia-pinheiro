@@ -27,19 +27,19 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isBibliotecaRoute = request.nextUrl.pathname.startsWith('/biblioteca');
-  const isLoginRoute = request.nextUrl.pathname === '/biblioteca/login';
-  const isDefinirSenhaRoute = request.nextUrl.pathname === '/biblioteca/definir-senha';
+  const isBibliotecaRoute = request.nextUrl.pathname.startsWith('/area');
+  const isLoginRoute = request.nextUrl.pathname === '/area/login';
+  const isDefinirSenhaRoute = request.nextUrl.pathname === '/area/definir-senha';
 
   if (isBibliotecaRoute && !isLoginRoute && !isDefinirSenhaRoute && !user) {
     const url = request.nextUrl.clone();
-    url.pathname = '/biblioteca/login';
+    url.pathname = '/area/login';
     return NextResponse.redirect(url);
   }
 
   if (isLoginRoute && user) {
     const url = request.nextUrl.clone();
-    url.pathname = '/biblioteca';
+    url.pathname = '/area';
     return NextResponse.redirect(url);
   }
 
@@ -60,5 +60,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/biblioteca/:path*'],
+  matcher: ['/area/:path*'],
 };

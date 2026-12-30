@@ -4,34 +4,34 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon } from '@/lib/biblioteca/icons';
-import { signOut } from '@/app/biblioteca/actions';
+import { signOut } from '@/app/area/actions';
 
 const ITEMS = [
-  { href: '/biblioteca', icon: 'home', label: 'Início', isActive: (p: string) => p === '/biblioteca' },
+  { href: '/area', icon: 'home', label: 'Início', isActive: (p: string) => p === '/area' },
   {
-    href: '/biblioteca#conteudos',
+    href: '/area#conteudos',
     icon: 'bookOpen',
     label: 'Conteúdos',
-    isActive: (p: string) => p.startsWith('/biblioteca/guia'),
+    isActive: (p: string) => p.startsWith('/area/guia'),
   },
   {
-    href: '/biblioteca/receitas',
+    href: '/area/receitas',
     icon: 'chefHat',
     label: 'Receitas',
-    isActive: (p: string) => p.startsWith('/biblioteca/receitas'),
+    isActive: (p: string) => p.startsWith('/area/receitas'),
   },
   {
-    href: '/biblioteca/analise-alimentar',
+    href: '/area/analise-alimentar',
     icon: 'camera',
     label: 'Analisar',
-    isActive: (p: string) => p.startsWith('/biblioteca/analise-alimentar'),
+    isActive: (p: string) => p.startsWith('/area/analise-alimentar'),
   },
-  { href: '/biblioteca#favoritos', icon: 'heart', label: 'Favoritos', isActive: () => false },
+  { href: '/area#favoritos', icon: 'heart', label: 'Favoritos', isActive: () => false },
 ];
 
 export default function BottomNav({ isAdmin, showRecipes }: { isAdmin: boolean; showRecipes: boolean }) {
   const pathname = usePathname();
-  const items = ITEMS.filter((item) => showRecipes || item.href !== '/biblioteca/receitas');
+  const items = ITEMS.filter((item) => showRecipes || item.href !== '/area/receitas');
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -47,7 +47,7 @@ export default function BottomNav({ isAdmin, showRecipes }: { isAdmin: boolean; 
           <div className="fixed bottom-[calc(64px+env(safe-area-inset-bottom,0px))] left-4 right-4 z-50 flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-white shadow-lg sm:hidden">
             {isAdmin && (
               <Link
-                href="/biblioteca/admin"
+                href="/area/admin"
                 onClick={() => setMenuOpen(false)}
                 className="px-5 py-3.5 text-sm font-semibold text-ink"
               >

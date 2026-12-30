@@ -6,7 +6,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const token_hash = searchParams.get('token_hash');
   const type = searchParams.get('type') as EmailOtpType | null;
-  const next = searchParams.get('next') ?? '/biblioteca';
+  const next = searchParams.get('next') ?? '/area';
 
   if (token_hash && type) {
     const supabase = await createClient();
@@ -16,5 +16,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(`${origin}/biblioteca/login?error=link_invalido`);
+  return NextResponse.redirect(`${origin}/area/login?error=link_invalido`);
 }

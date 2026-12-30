@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Icon } from '@/lib/biblioteca/icons';
 import GuideCard, { type GuideCardData } from './GuideCard';
-import { getIndiceBuscaAction } from '@/app/biblioteca/actions';
+import { getIndiceBuscaAction } from '@/app/area/actions';
 import { contemTudo, normalizar, type IndiceBusca } from '@/lib/biblioteca/busca';
 
 type Category = { slug: string; name: string; icon: string | null };
@@ -127,7 +127,7 @@ export default function BibliotecaHome({
         {QUICK_SHORTCUTS.map((s) => (
           <Link
             key={s.slug}
-            href={`/biblioteca/guia/${s.slug}`}
+            href={`/area/guia/${s.slug}`}
             className="focus-ring flex-shrink-0 rounded-full border border-black/10 px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-wine/40 hover:text-wine"
           >
             {s.label}
@@ -139,7 +139,7 @@ export default function BibliotecaHome({
       <div className="mb-8 flex flex-col gap-1 sm:flex-row sm:items-stretch sm:gap-6">
         <div className="flex flex-1 flex-col gap-3">
         <Link
-          href="/biblioteca/plano"
+          href="/area/plano"
           className="focus-ring flex flex-1 items-center gap-4 rounded-2xl bg-green px-5 py-4 text-cream transition hover:opacity-90"
         >
           <Icon name="bookOpen" size={22} />
@@ -150,7 +150,7 @@ export default function BibliotecaHome({
           <Icon name="arrowRight" size={18} />
         </Link>
         <Link
-          href="/biblioteca/analise-alimentar"
+          href="/area/analise-alimentar"
           className="flex flex-1 items-center gap-4 rounded-2xl bg-wine px-5 py-4 text-cream transition hover:bg-wine-deep"
         >
           <Icon name="camera" size={22} />
@@ -164,7 +164,7 @@ export default function BibliotecaHome({
         <div className="flex flex-col sm:w-72 sm:justify-center">
           <p className="px-1 pt-2 font-serif text-lg text-green">Ferramentas</p>
           <Link
-            href="/biblioteca/substituicoes"
+            href="/area/substituicoes"
             className="focus-ring flex items-center justify-between gap-3 border-b border-black/10 px-1 py-4 text-sm font-semibold text-ink transition hover:text-wine"
           >
             <span>
@@ -174,7 +174,7 @@ export default function BibliotecaHome({
             <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
           </Link>
           <Link
-            href="/biblioteca/lista-de-compras"
+            href="/area/lista-de-compras"
             className="focus-ring flex items-center justify-between gap-3 border-b border-black/10 px-1 py-4 text-sm font-semibold text-ink transition hover:text-wine"
           >
             <span>
@@ -194,7 +194,7 @@ export default function BibliotecaHome({
             <Icon name="arrowRight" size={16} className="flex-shrink-0 text-wine" />
           </Link>
           <Link
-            href="/biblioteca/cru-cozido"
+            href="/area/cru-cozido"
             className="focus-ring flex items-center justify-between gap-3 border-b border-black/10 px-1 py-4 text-sm font-semibold text-ink transition hover:text-wine"
           >
             <span>
@@ -281,7 +281,7 @@ export default function BibliotecaHome({
           ))}
           {showRecipes && (
             <Link
-              href="/biblioteca/receitas"
+              href="/area/receitas"
               className="flex-shrink-0 rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-ink-soft transition hover:border-wine/40"
             >
               Receitas saudáveis
@@ -333,7 +333,7 @@ export default function BibliotecaHome({
           {receitasEncontradas.map((r) => (
             <Link
               key={`${r.guia}/${r.slug}`}
-              href={`/biblioteca/receitas/${r.guia}`}
+              href={`/area/receitas/${r.guia}`}
               className="focus-ring flex min-h-12 items-center justify-between gap-3 border-b border-black/10 px-1 py-2 text-sm font-semibold text-ink hover:text-wine"
             >
               {r.titulo}
@@ -345,7 +345,7 @@ export default function BibliotecaHome({
 
       {/* Regras do acompanhamento */}
       <Link
-        href="/biblioteca/regras"
+        href="/area/regras"
         className="focus-ring mt-10 flex items-center justify-between gap-4 border-y border-black/10 px-1 py-4 text-ink transition hover:text-wine"
       >
         <div>

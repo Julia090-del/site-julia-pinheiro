@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Icon } from '@/lib/biblioteca/icons';
 
-const link = 'https://www.juliapinheironutri.com.br/biblioteca';
+const link = 'https://www.juliapinheironutri.com.br/area';
 
 export default function InstalarAppPage() {
   const [platform, setPlatform] = useState<'ios' | 'android'>('ios');

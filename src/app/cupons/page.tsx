@@ -24,7 +24,7 @@ export default async function CuponsPage() {
   return (
     <main className={`mx-auto max-w-lg px-4 py-8 ${user ? 'pt-16' : ''}`}>
       {user && (
-        <Link href="/biblioteca" className="botao-voltar mb-3">
+        <Link href="/area" className="botao-voltar mb-3">
           <Icon name="chevronLeft" size={16} />
           Voltar
         </Link>

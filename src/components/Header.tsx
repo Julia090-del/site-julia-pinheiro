@@ -79,7 +79,7 @@ export function Header() {
 
         <div className="hidden items-center gap-5 lg:flex">
           <Link
-            href="/biblioteca/login"
+            href="/area/login"
             className="focus-ring text-sm font-medium text-ink-soft transition-colors hover:text-green"
           >
             Área do paciente
@@ -95,7 +95,7 @@ export function Header() {
         </div>
 
         <Link
-          href="/biblioteca/login"
+          href="/area/login"
           className="focus-ring whitespace-nowrap rounded-full border border-green/25 px-3 py-1.5 text-[11px] font-semibold text-green lg:hidden"
         >
           Menu do paciente
@@ -146,7 +146,7 @@ export function Header() {
             </a>
           ))}
           <Link
-            href="/biblioteca/login"
+            href="/area/login"
             onClick={() => setOpen(false)}
             className="font-serif text-3xl text-green"
           >

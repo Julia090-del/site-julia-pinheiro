@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { signOut } from '@/app/biblioteca/actions';
+import { signOut } from '@/app/area/actions';
 import { GRUPOS } from '@/lib/biblioteca/regras';
 import { aceitarPrivacidadeAction } from './actions';
 
@@ -13,7 +13,7 @@ export default async function AceitePage({ searchParams }: { searchParams: Promi
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect('/biblioteca/login');
+  if (!user) redirect('/area/login');
   const { erro } = await searchParams;
 
   return (

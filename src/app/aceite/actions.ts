@@ -11,7 +11,7 @@ export async function aceitarPrivacidadeAction(form: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect('/biblioteca/login');
+  if (!user) redirect('/area/login');
   if (form.get('concordo') !== 'on') redirect('/aceite');
 
   const { error } = await createAdminClient().auth.admin.updateUserById(user.id, {
@@ -19,6 +19,6 @@ export async function aceitarPrivacidadeAction(form: FormData) {
   });
   if (error) redirect('/aceite?erro=1');
 
-  revalidatePath('/biblioteca', 'layout');
-  redirect('/biblioteca');
+  revalidatePath('/area', 'layout');
+  redirect('/area');
 }

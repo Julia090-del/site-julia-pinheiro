@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { Icon } from '@/lib/biblioteca/icons';
-import { toggleFavoriteAction } from '@/app/biblioteca/actions';
+import { toggleFavoriteAction } from '@/app/area/actions';
 
 export type GuideCardData = {
   id: string;
@@ -44,7 +44,7 @@ export default function GuideCard({
     .join(' · ');
 
   return (
-    <Link href={`/biblioteca/guia/${guide.slug}`} className="focus-ring group relative block w-full flex-shrink-0">
+    <Link href={`/area/guia/${guide.slug}`} className="focus-ring group relative block w-full flex-shrink-0">
       <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-wine/10">
         {guide.image && (
           // eslint-disable-next-line @next/next/no-img-element

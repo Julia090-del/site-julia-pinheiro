@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { Icon } from '@/lib/biblioteca/icons';
-import { toggleFavoriteAction } from '@/app/biblioteca/actions';
+import { toggleFavoriteAction } from '@/app/area/actions';
 
 export default function FavoriteToggleButton({
   guideId,

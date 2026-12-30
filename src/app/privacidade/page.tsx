@@ -9,7 +9,7 @@ const titulo = 'mb-2 mt-6 font-serif text-lg text-green';
 export default function PrivacidadePage() {
   return (
     <main className="mx-auto max-w-2xl px-4 pb-10 pt-16 text-[15px] leading-relaxed text-ink-soft sm:pt-8">
-      <Link href="/biblioteca/login" className="botao-voltar mb-3">
+      <Link href="/area/login" className="botao-voltar mb-3">
         <Icon name="chevronLeft" size={16} />
         Voltar
       </Link>
